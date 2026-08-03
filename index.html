@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta Amigable del MEF · De cero a control ciudadano</title>
+<meta name="description" content="Plataforma educativa interactiva para aprender a usar el Módulo de Consulta Amigable del Portal de Transparencia Económica del MEF, en tres niveles: básico, intermedio y avanzado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SISTEMA DE TOKENS
+   Paleta "libro de caja fiscal": papel de registro, tinta de
+   formulario oficial, sello institucional y semáforo de ejecución.
+   ============================================================ */
+:root{
+  --tinta:#0F1E2D;
+  --tinta-2:#1B3149;
+  --tinta-3:#2E4A66;
+  --papel:#E9EDF0;
+  --papel-2:#FFFFFF;
+  --papel-3:#F4F6F8;
+  --sello:#A4193D;
+  --sello-2:#CC3A60;
+  --verde:#0F6E56;
+  --verde-2:#17A07E;
+  --ambar:#B57500;
+  --linea:#C0CAD3;
+  --linea-2:#DDE4E9;
+  --texto-suave:#5B6C7C;
+
+  --f-display:'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --f-texto:'IBM Plex Sans', system-ui, sans-serif;
+  --f-dato:'IBM Plex Mono', ui-monospace, monospace;
+
+  --r:4px;
+  --cont:1080px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important}
+}
+body{
+  margin:0;
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:var(--f-texto);
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%}
+a{color:var(--sello); text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--sello-2); outline-offset:2px;
+}
+
+.cont{max-width:var(--cont); margin:0 auto; padding:0 20px}
+.display{
+  font-family:var(--f-display);
+  font-variation-settings:'wdth' 112;
+  font-weight:800;
+  line-height:1.03;
+  letter-spacing:-.02em;
+}
+.eyebrow{
+  font-family:var(--f-dato);
+  font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--texto-suave); font-weight:600;
+}
+.dato{font-family:var(--f-dato); font-variant-numeric:tabular-nums}
+
+/* ============================================================
+   BARRA SUPERIOR + SELECTOR DE NIVEL
+   ============================================================ */
+.barra{
+  position:sticky; top:0; z-index:60;
+  background:rgba(15,30,45,.97);
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.14);
+  backdrop-filter:saturate(150%) blur(6px);
+}
+.barra-in{
+  max-width:var(--cont); margin:0 auto; padding:9px 20px;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+.marca{
+  font-family:var(--f-dato); font-size:12.5px; font-weight:600;
+  letter-spacing:.04em; color:#fff; text-decoration:none; white-space:nowrap;
+}
+.marca span{color:var(--sello-2)}
+.niveles{display:flex; gap:0; margin-left:auto; border:1px solid rgba(255,255,255,.28); border-radius:var(--r); overflow:hidden}
+.niveles button{
+  font-family:var(--f-dato); font-size:12px; font-weight:600; letter-spacing:.06em;
+  text-transform:uppercase;
+  background:transparent; color:#cdd8e2; border:0; padding:7px 12px; cursor:pointer;
+  border-right:1px solid rgba(255,255,255,.18);
+}
+.niveles button:last-child{border-right:0}
+.niveles button[aria-selected="true"]{background:var(--sello); color:#fff}
+.progreso-barra{width:100%; height:3px; background:rgba(255,255,255,.16)}
+.progreso-barra i{display:block; height:100%; width:0; background:var(--verde-2); transition:width .5s ease}
+.progreso-txt{font-family:var(--f-dato); font-size:11px; color:#9fb0c0; letter-spacing:.05em}
+
+/* ============================================================
+   HÉROE
+   ============================================================ */
+.hero{
+  background:var(--tinta);
+  color:#fff;
+  padding:64px 0 48px;
+  position:relative; overflow:hidden;
+}
+.hero::before{
+  content:""; position:absolute; inset:0;
+  background-image:repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0 1px, transparent 1px 34px);
+  pointer-events:none;
+}
+.hero .cont{position:relative}
+.hero h1{
+  font-size:clamp(34px, 6.4vw, 66px);
+  margin:14px 0 0; max-width:16ch;
+}
+.hero h1 em{font-style:normal; color:var(--sello-2)}
+.hero .bajada{
+  max-width:56ch; color:#c6d2dc; margin:22px 0 0; font-size:clamp(16px,2.2vw,19px);
+}
+.hero-acciones{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.btn{
+  display:inline-block; font-family:var(--f-dato); font-size:13px; font-weight:600;
+  letter-spacing:.06em; text-transform:uppercase; text-decoration:none;
+  padding:12px 18px; border-radius:var(--r); border:1px solid transparent; cursor:pointer;
+}
+.btn-p{background:var(--sello); color:#fff}
+.btn-p:hover{background:var(--sello-2)}
+.btn-s{background:transparent; color:#fff; border-color:rgba(255,255,255,.4)}
+.btn-s:hover{border-color:#fff}
+
+/* ---- ELEMENTO FIRMA: LA CADENA DEL SOL ---- */
+.cadena{margin-top:46px; border-top:1px solid rgba(255,255,255,.18); padding-top:26px}
+.cadena-cab{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap}
+.cadena-cab .eyebrow{color:#8fa3b4}
+.cadena-pistas{font-size:13px; color:#8fa3b4; font-family:var(--f-dato)}
+.cadena-lista{margin:18px 0 0; padding:0; list-style:none; display:grid; gap:7px}
+.eslabon{
+  display:grid; grid-template-columns:minmax(96px,132px) 1fr; align-items:center; gap:10px;
+  background:none; border:0; padding:0; width:100%; text-align:left; cursor:pointer; color:inherit;
+}
+.eslabon-etq{
+  font-family:var(--f-dato); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:#a9bccb; text-align:right;
+}
+.eslabon-pista{position:relative; height:34px; background:rgba(255,255,255,.07); border-radius:2px}
+.eslabon-fill{
+  position:absolute; inset:0 auto 0 0; width:0;
+  background:linear-gradient(90deg, var(--tinta-3), #4C7699);
+  border-radius:2px; transition:width 1.1s cubic-bezier(.2,.8,.25,1);
+  display:flex; align-items:center; justify-content:flex-end; padding-right:9px;
+}
+.eslabon-val{font-family:var(--f-dato); font-size:12.5px; font-weight:600; color:#fff; white-space:nowrap}
+.eslabon[data-tipo="pim"] .eslabon-fill{background:linear-gradient(90deg,#7A2A45,var(--sello-2))}
+.eslabon[data-tipo="dev"] .eslabon-fill{background:linear-gradient(90deg,#0B5442,var(--verde-2))}
+.eslabon:hover .eslabon-pista{outline:1px solid rgba(255,255,255,.35)}
+.eslabon[aria-pressed="true"] .eslabon-etq{color:#fff}
+.cadena-detalle{
+  margin-top:16px; background:rgba(255,255,255,.06); border-left:3px solid var(--sello-2);
+  padding:14px 16px; border-radius:0 var(--r) var(--r) 0; min-height:76px;
+}
+.cadena-detalle h4{margin:0 0 4px; font-family:var(--f-dato); font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:#fff}
+.cadena-detalle p{margin:0; color:#c6d2dc; font-size:15.5px}
+
+/* ============================================================
+   ESTRUCTURA DE SECCIONES
+   ============================================================ */
+main{padding:0 0 40px}
+.nivel-intro{
+  background:var(--papel-2); border-bottom:1px solid var(--linea);
+  padding:34px 0 30px; margin-bottom:34px;
+}
+.nivel-intro h2{font-size:clamp(26px,4.4vw,40px); margin:8px 0 10px}
+.nivel-intro p{margin:0; max-width:62ch; color:var(--texto-suave)}
+.modulo{padding:8px 0 40px; border-bottom:1px solid var(--linea-2)}
+.modulo:last-child{border-bottom:0}
+.modulo > .cont > h3{
+  font-family:var(--f-display); font-variation-settings:'wdth' 108; font-weight:700;
+  font-size:clamp(21px,3.2vw,28px); line-height:1.15; margin:26px 0 6px; letter-spacing:-.01em;
+}
+.modulo p{max-width:68ch}
+.mini{font-size:14.5px; color:var(--texto-suave)}
+.tarjeta{
+  background:var(--papel-2); border:1px solid var(--linea); border-radius:var(--r);
+  padding:20px; margin:18px 0;
+}
+.tarjeta h4{margin:0 0 8px; font-family:var(--f-dato); font-size:13px; letter-spacing:.07em; text-transform:uppercase; color:var(--tinta-3)}
+.grid2{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid3{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.aviso{
+  font-family:var(--f-dato); font-size:12px; letter-spacing:.03em; color:var(--ambar);
+  border:1px dashed var(--ambar); border-radius:var(--r); padding:7px 10px; display:inline-block;
+}
+.nota{border-left:3px solid var(--tinta-3); padding:6px 0 6px 14px; color:var(--texto-suave); font-size:15.5px; margin:16px 0}
+ul.limpia{list-style:none; padding:0; margin:14px 0}
+ul.limpia li{padding:9px 0; border-bottom:1px solid var(--linea-2); display:flex; gap:12px; align-items:flex-start}
+ul.limpia li:last-child{border-bottom:0}
+ul.limpia .num{font-family:var(--f-dato); font-size:12px; color:var(--sello); font-weight:600; padding-top:4px; min-width:22px}
+
+/* término del glosario */
+.t{
+  border-bottom:2px dotted var(--sello); cursor:help; background:none; border-left:0; border-right:0; border-top:0;
+  font:inherit; color:inherit; padding:0; cursor:pointer;
+}
+.t:hover{background:#F7E4E9}
+
+/* tablas */
+.tabla-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0}
+table.fiscal{border-collapse:collapse; width:100%; min-width:560px; font-size:14.5px}
+table.fiscal th{
+  background:var(--tinta); color:#fff; font-family:var(--f-dato); font-weight:500;
+  font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; padding:9px 10px; text-align:right;
+}
+table.fiscal th:first-child{text-align:left}
+table.fiscal td{padding:9px 10px; border-bottom:1px solid var(--linea-2); text-align:right; font-family:var(--f-dato); font-variant-numeric:tabular-nums; font-size:14px}
+table.fiscal td:first-child{text-align:left; font-family:var(--f-texto)}
+table.fiscal tbody tr:hover{background:var(--papel-3)}
+.chip-av{display:inline-block; padding:2px 7px; border-radius:2px; font-weight:600; font-size:13px}
+.av-alto{background:#DBF0E9; color:var(--verde)}
+.av-medio{background:#FBEFD6; color:var(--ambar)}
+.av-bajo{background:#F7DDE3; color:var(--sello)}
+
+.chart-caja{background:var(--papel-2); border:1px solid var(--linea); border-radius:var(--r); padding:16px 14px 10px; margin:18px 0}
+.chart-caja h4{margin:0 0 2px; font-family:var(--f-dato); font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--tinta-3)}
+.chart-caja .pie{font-size:13px; color:var(--texto-suave); margin:8px 0 4px}
+.lienzo{position:relative; height:300px}
+@media(max-width:600px){.lienzo{height:260px}}
+</style>
+</head>
+<body>
+
+<!-- ===================== BARRA ===================== -->
+<header class="barra">
+  <div class="barra-in">
+    <a class="marca" href="#inicio">CONSULTA AMIGABLE <span>/ MEF</span></a>
+    <span class="progreso-txt" id="progresoTxt">Nivel básico · 0 de 3</span>
+    <div class="niveles" role="tablist" aria-label="Nivel de aprendizaje">
+      <button role="tab" id="tab-basico" aria-selected="true" data-nivel="basico">Básico</button>
+      <button role="tab" id="tab-intermedio" aria-selected="false" data-nivel="intermedio">Intermedio</button>
+      <button role="tab" id="tab-avanzado" aria-selected="false" data-nivel="avanzado">Avanzado</button>
+    </div>
+  </div>
+  <div class="progreso-barra"><i id="progresoFill"></i></div>
+</header>
+
+<!-- ===================== HÉROE ===================== -->
+<section class="hero" id="inicio">
+  <div class="cont">
+    <p class="eyebrow">Portal de Transparencia Económica · Ministerio de Economía y Finanzas</p>
+    <h1 class="display">Cada sol del presupuesto público está registrado. Casi nadie sabe <em>leerlo</em>.</h1>
+    <p class="bajada">La Consulta Amigable del MEF es pública, gratuita y no pide usuario ni contraseña. Aquí se aprende a usarla desde cero: qué significa cada cifra, cómo llegar hasta tu municipalidad y qué hacer cuando algo no cuadra.</p>
+    <div class="hero-acciones">
+      <a class="btn btn-p" href="#nivel-basico">Empezar desde cero</a>
+      <a class="btn btn-s" href="https://www.mef.gob.pe/es/portal-de-transparencia-economica" target="_blank" rel="noopener">Abrir el portal oficial del MEF</a>
+    </div>
+
+    <!-- FIRMA: LA CADENA DEL SOL -->
+    <div class="cadena">
+      <div class="cadena-cab">
+        <p class="eyebrow" style="margin:0">La cadena del sol · de la norma al pago</p>
+        <p class="cadena-pistas" style="margin:0">Toca cada eslabón</p>
+      </div>
+      <ul class="cadena-lista" id="cadena">
+        <li><button class="eslabon" data-tipo="pia" data-w="85" data-val="S/ 100" aria-pressed="false">
+          <span class="eslabon-etq">PIA</span>
+          <span class="eslabon-pista"><span class="eslabon-fill"><span class="eslabon-val">S/ 100</span></span></span></button></li>
+        <li><button class="eslabon" data-tipo="pim" data-w="100" data-val="S/ 118" aria-pressed="false">
+          <span class="eslabon-etq">PIM</span>
+          <span class="eslabon-pista"><span class="eslabon-fill"><span class="eslabon-val">S/ 118</span></span></span></button></li>
+        <li><button class="eslabon" data-tipo="cert" data-w="81" data-val="S/ 96" aria-pressed="false">
+          <span class="eslabon-etq">Certificación</span>
+          <span class="eslabon-pista"><span class="eslabon-fill"><span class="eslabon-val">S/ 96</span></span></span></button></li>
+        <li><button class="eslabon" data-tipo="comp" data-w="78" data-val="S/ 92" aria-pressed="false">
+          <span class="eslabon-etq">Compromiso</span>
+          <span class="eslabon-pista"><span class="eslabon-fill"><span class="eslabon-val">S/ 92</span></span></span></button></li>
+        <li><button class="eslabon" data-tipo="dev" data-w="71" data-val="S/ 84" aria-pressed="false">
+          <span class="eslabon-etq">Devengado</span>
+          <span class="eslabon-pista"><span class="eslabon-fill"><span class="eslabon-val">S/ 84</span></span></span></button></li>
+        <li><button class="eslabon" data-tipo="gir" data-w="69" data-val="S/ 81" aria-pressed="false">
+          <span class="eslabon-etq">Girado</span>
+          <span class="eslabon-pista"><span class="eslabon-fill"><span class="eslabon-val">S/ 81</span></span></span></button></li>
+      </ul>
+      <div class="cadena-detalle" id="cadenaDetalle" aria-live="polite">
+        <h4>Empieza por aquí</h4>
+        <p>Toca cualquier eslabón para ver qué significa. Fíjate en algo raro: el segundo es más largo que el primero. Esa es la primera lección del presupuesto público peruano.</p>
+      </div>
+      <p class="cadena-pistas" style="margin-top:12px">Cifras ilustrativas, en soles, para explicar la proporción entre etapas.</p>
+    </div>
+  </div>
+</section>
+
+<main id="contenido">
+
+<!-- ===================== NIVEL BÁSICO ===================== -->
+<div class="nivel" data-nivel="basico" id="nivel-basico">
+
+  <div class="nivel-intro">
+    <div class="cont">
+      <p class="eyebrow">Nivel 1 de 3</p>
+      <h2 class="display">Básico: nunca he entrado, ¿por dónde empiezo?</h2>
+      <p>Al terminar este nivel vas a poder entrar al portal, llegar hasta tu municipalidad o tu ministerio, y decir en voz alta, con tus palabras, cuánto dinero tiene y cuánto ha gastado de verdad. No necesitas saber economía. Necesitas saber leer siete palabras.</p>
+    </div>
+  </div>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 1</p>
+      <h3>Qué es la Consulta Amigable y de dónde salen esas cifras</h3>
+      <p>La <strong>Consulta Amigable</strong> es un módulo del Portal de Transparencia Económica del Ministerio de Economía y Finanzas. Muestra, en tablas navegables, el presupuesto y la ejecución del gasto de todas las entidades públicas del Perú: ministerios, gobiernos regionales, universidades, municipalidades provinciales y distritales.</p>
+      <p>Las cifras no las escribe el MEF. Las registra cada entidad en el <button class="t" data-g="siaf">SIAF</button> cuando compromete, devenga y paga. El portal solo las expone al público. Por eso lo que ves es el reflejo del propio registro oficial de la entidad, actualizado de manera permanente.</p>
+
+      <div class="tarjeta">
+        <h4>La ruta del dato</h4>
+        <div class="grid3">
+          <div><p class="eyebrow" style="color:var(--sello)">01 · Entidad</p><p class="mini" style="margin:2px 0 0">La municipalidad, el ministerio o el gobierno regional registra cada operación de gasto en el sistema.</p></div>
+          <div><p class="eyebrow" style="color:var(--sello)">02 · SIAF</p><p class="mini" style="margin:2px 0 0">El Sistema Integrado de Administración Financiera consolida el registro con los clasificadores presupuestales oficiales.</p></div>
+          <div><p class="eyebrow" style="color:var(--sello)">03 · Portal</p><p class="mini" style="margin:2px 0 0">La Consulta Amigable publica esa información de forma abierta, sin usuario ni contraseña y sin costo.</p></div>
+        </div>
+      </div>
+
+      <p class="nota">Acceso libre significa exactamente eso: no hay que registrarse, no hay que pedir permiso y no hay que justificar para qué se quiere la información. Es información pública por mandato de transparencia.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 2</p>
+      <h3>Por qué debería importarte</h3>
+      <p>El presupuesto público es la traducción en soles de las prioridades del Estado. Una entidad puede decir que la educación es su prioridad; el presupuesto dice si es cierto. Y la ejecución dice si además fue capaz de hacerlo.</p>
+      <p>Ese dato sirve para tres cosas distintas, según quién lo mire:</p>
+      <ul class="limpia">
+        <li><span class="num">→</span><span><strong>Ciudadano.</strong> Saber cuánto le asignaron a tu distrito para agua, pistas o serenazgo, y preguntar en la audiencia de rendición de cuentas por qué a mitad de año va en 18 %.</span></li>
+        <li><span class="num">→</span><span><strong>Académico o estudiante.</strong> Construir series comparables entre entidades y años para una tesis, un artículo o un trabajo de curso, con datos oficiales y verificables.</span></li>
+        <li><span class="num">→</span><span><strong>Servidor público y auditor.</strong> Identificar riesgos de ejecución, priorizar acciones de control y sustentar informes con evidencia trazable.</span></li>
+      </ul>
+      <p>El control gubernamental en el Perú no es solo tarea de la Contraloría. El <strong>control social</strong> —el que ejerce la ciudadanía organizada— empieza justamente aquí: mirando la cifra antes de opinar.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 3</p>
+      <h3>Anatomía de la pantalla</h3>
+      <p>La primera vez intimida porque parece una hoja de cálculo del siglo pasado. En realidad tiene solo cuatro zonas, y se entienden en dos minutos.</p>
+      <div class="grid2">
+        <div class="tarjeta">
+          <h4>1 · Pestañas de consulta</h4>
+          <p class="mini" style="margin:0">Arriba eliges qué quieres mirar: <strong>gasto</strong>, <strong>ingresos</strong>, <strong>transferencias</strong> o <strong>inversiones</strong>. El 90 % de las consultas ciudadanas son de gasto.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>2 · Año y periodicidad</h4>
+          <p class="mini" style="margin:0">Eliges el ejercicio presupuestal y si quieres el acumulado del año o el detalle mes a mes. Un error de año explica la mayoría de las confusiones.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>3 · Fila de filtros</h4>
+          <p class="mini" style="margin:0">Cada botón es una dimensión: nivel de gobierno, sector, <button class="t" data-g="pliego">pliego</button>, departamento, función, fuente de financiamiento, genérica de gasto. Al activar uno, la tabla se reorganiza según esa dimensión.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>4 · Tabla de resultados</h4>
+          <p class="mini" style="margin:0">Las columnas siempre son las mismas: <button class="t" data-g="pia">PIA</button>, <button class="t" data-g="pim">PIM</button>, certificación, compromiso, <button class="t" data-g="dev">devengado</button>, <button class="t" data-g="gir">girado</button> y avance %. Cada fila se puede abrir para bajar un nivel de detalle.</p>
+        </div>
+      </div>
+      <p class="nota">Idea clave: la Consulta Amigable no es un buscador, es un <strong>embudo</strong>. Empiezas con todo el Perú y vas cerrando filtros hasta quedarte con la fila que te interesa.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 4 · El corazón del nivel</p>
+      <h3>Las siete palabras que hay que entender antes de mirar una cifra</h3>
+      <p>Imagina el presupuesto de tu casa para el año. Con esa analogía, las siete columnas del portal dejan de ser jerga.</p>
+
+      <div class="tabla-wrap">
+        <table class="fiscal">
+          <thead><tr><th>Término</th><th style="text-align:left">En tu casa</th><th style="text-align:left">En el Estado</th></tr></thead>
+          <tbody>
+            <tr><td><button class="t" data-g="pia">PIA</button></td><td style="text-align:left">Lo que planificaste gastar en enero.</td><td style="text-align:left">Presupuesto aprobado al inicio del ejercicio.</td></tr>
+            <tr><td><button class="t" data-g="pim">PIM</button></td><td style="text-align:left">Tu plan corregido tras el aumento y el gasto imprevisto.</td><td style="text-align:left">Presupuesto vigente a la fecha, tras modificaciones. <strong>Es el denominador correcto.</strong></td></tr>
+            <tr><td><button class="t" data-g="cert">Certificación</button></td><td style="text-align:left">Separas mentalmente S/ 500 para el colegio.</td><td style="text-align:left">Se acredita que existe crédito presupuestario disponible.</td></tr>
+            <tr><td><button class="t" data-g="comp">Compromiso</button></td><td style="text-align:left">Firmas la matrícula: ya te obligaste.</td><td style="text-align:left">Obligación asumida tras el contrato u orden.</td></tr>
+            <tr><td><button class="t" data-g="dev">Devengado</button></td><td style="text-align:left">Recibiste los útiles y estás conforme.</td><td style="text-align:left">Bien o servicio recibido y conformado. <strong>Mide la ejecución real.</strong></td></tr>
+            <tr><td><button class="t" data-g="gir">Girado</button></td><td style="text-align:left">Hiciste la transferencia bancaria.</td><td style="text-align:left">Pago efectivamente emitido a favor del acreedor.</td></tr>
+            <tr><td><button class="t" data-g="avance">Avance %</button></td><td style="text-align:left">Qué parte de tu plan corregido ya se concretó.</td><td style="text-align:left">Devengado ÷ PIM × 100.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-caja">
+        <h4>Las mismas siete palabras, en un gráfico</h4>
+        <p class="pie">Nota cómo el PIM supera al PIA: durante el año el presupuesto se modifica. Y nota la distancia entre lo comprometido y lo devengado: ahí vive la ejecución que no llegó a concretarse.</p>
+        <div class="lienzo"><canvas id="chartCadena"></canvas></div>
+        <p class="aviso">Datos ilustrativos. Las cifras oficiales se consultan en el portal del MEF.</p>
+      </div>
+
+      <p class="nota"><strong>Si solo te quedas con una idea:</strong> cuando alguien diga «ejecutó el 90 %», pregunta 90 % <em>de qué</em>. Si es del PIA, el dato puede estar maquillado. El avance serio se mide sobre el PIM.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 5</p>
+      <h3>Quién es quién en el Estado peruano</h3>
+      <p>Para encontrar a tu entidad necesitas saber en qué rama del árbol vive. El portal organiza todo en tres niveles de gobierno.</p>
+      <div class="grid3">
+        <div class="tarjeta">
+          <h4>Gobierno Nacional</h4>
+          <p class="mini" style="margin:0">Se ordena así: <strong>Sector</strong> (por ejemplo, Comercio Exterior y Turismo) → <button class="t" data-g="pliego">Pliego</button> (el ministerio u organismo) → <button class="t" data-g="ue">Unidad Ejecutora</button> (quien maneja el dinero en la práctica).</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Gobiernos Regionales</h4>
+          <p class="mini" style="margin:0">Cada gobierno regional es un pliego, con unidades ejecutoras propias: sede central, direcciones regionales de salud y educación, hospitales, proyectos especiales.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Gobiernos Locales</h4>
+          <p class="mini" style="margin:0">Se ordena geográficamente: <strong>Departamento → Provincia → Municipalidad</strong>. Aquí encuentras tu municipalidad distrital.</p>
+        </div>
+      </div>
+      <p class="nota">Distinción que casi nadie hace y que evita errores graves: el <strong>pliego</strong> es la entidad titular del presupuesto; la <strong>unidad ejecutora</strong> es quien ejecuta operativamente. Un mismo pliego puede tener muchas unidades ejecutoras, y la mala ejecución suele concentrarse en algunas, no en todas.</p>
+    </div>
+  </section>
+
+  <section class="modulo" id="simulador">
+    <div class="cont">
+      <p class="eyebrow">Módulo 6 · Práctica</p>
+      <h3>Tu primera consulta, sin salir de esta página</h3>
+      <p>Este es un simulador con datos ilustrativos que reproduce la lógica de navegación del portal: se empieza por lo general y se hace clic en una fila para bajar de nivel. Practica aquí y luego repítelo en el portal real con las cifras verdaderas.</p>
+
+      <div class="tarjeta" id="mision">
+        <h4>Misión</h4>
+        <p style="margin:0 0 10px" id="misionTxt">Navega hasta <strong>Gobiernos Locales → Amazonas → Chachapoyas → Municipalidad Provincial de Chachapoyas</strong> y escribe abajo su porcentaje de avance.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+          <input id="misionInput" class="dato" inputmode="decimal" placeholder="Ej.: 45.8" aria-label="Porcentaje de avance encontrado" style="padding:10px; border:1px solid var(--linea); border-radius:var(--r); width:150px; font-size:15px">
+          <button class="btn btn-p" id="misionBtn" type="button">Verificar</button>
+          <span id="misionMsg" class="dato" style="font-size:14px"></span>
+        </div>
+      </div>
+
+      <div class="tarjeta" style="padding:0; overflow:hidden">
+        <div style="background:var(--tinta); color:#fff; padding:12px 16px; display:flex; gap:14px; align-items:center; flex-wrap:wrap">
+          <span class="eyebrow" style="color:#8fa3b4; margin:0">Consulta de gasto · Ejercicio</span>
+          <select id="simAnio" aria-label="Año de consulta" style="font-family:var(--f-dato); padding:6px 8px; border-radius:var(--r); border:1px solid var(--tinta-3); background:var(--tinta-2); color:#fff">
+            <option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option>
+          </select>
+          <span class="dato" style="font-size:12px; color:#8fa3b4; margin-left:auto">Simulación · datos ilustrativos</span>
+        </div>
+        <div style="padding:12px 16px; border-bottom:1px solid var(--linea-2); background:var(--papel-3)">
+          <span class="eyebrow">Ruta</span>
+          <div id="simRuta" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center"></div>
+        </div>
+        <div style="padding:6px 16px 4px"><span class="eyebrow" id="simNivelEtq">Nivel de gobierno</span></div>
+        <div class="tabla-wrap" style="margin:0">
+          <table class="fiscal" id="simTabla">
+            <thead><tr><th id="simCol1">Nivel de gobierno</th><th>PIA</th><th>PIM</th><th>Certificación</th><th>Devengado</th><th>Girado</th><th>Avance %</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px; border-top:1px solid var(--linea-2); display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+          <button class="btn btn-s" id="simAtras" type="button" style="color:var(--tinta); border-color:var(--linea)">← Subir un nivel</button>
+          <span class="mini" id="simPista">Haz clic en una fila para bajar de nivel.</span>
+        </div>
+      </div>
+      <p class="aviso">Los montos de este simulador son inventados con fines didácticos. No los cites como cifras oficiales.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 7</p>
+      <h3>Cómo leer una fila en voz alta</h3>
+      <p>Una fila de la tabla no es un dato: es una oración. Traducirla es el ejercicio que convierte a un lector en un fiscalizador.</p>
+      <div class="tarjeta">
+        <h4>La fila</h4>
+        <div class="tabla-wrap" style="margin:6px 0 14px">
+          <table class="fiscal" style="min-width:520px">
+            <thead><tr><th>Entidad</th><th>PIA</th><th>PIM</th><th>Devengado</th><th>Avance %</th></tr></thead>
+            <tbody><tr><td>Municipalidad Distrital ilustrativa</td><td>8 400 000</td><td>13 950 000</td><td>5 021 000</td><td><span class="chip-av av-bajo">36.0</span></td></tr></tbody>
+          </table>
+        </div>
+        <h4>La traducción</h4>
+        <p style="margin:0">«Esta municipalidad empezó el año con 8.4 millones aprobados. Durante el año su presupuesto subió a casi 14 millones, es decir, recibió 5.5 millones adicionales. De ese presupuesto vigente ha ejecutado realmente 5 millones: un 36 %. Si estamos en setiembre, va lenta, y además tiene más dinero del que planificó manejar.»</p>
+      </div>
+      <p>Fíjate en lo que hizo esa traducción: comparó el PIA con el PIM (¿de dónde vino el dinero extra?), usó el devengado como medida real y contrastó el avance contra el mes del año. Tres preguntas legítimas nacieron de una sola fila.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 8</p>
+      <h3>Los cinco errores del principiante</h3>
+      <ul class="limpia">
+        <li><span class="num">01</span><span><strong>Medir el avance contra el PIA.</strong> Infla el resultado cuando el presupuesto creció durante el año. El denominador correcto es el PIM.</span></li>
+        <li><span class="num">02</span><span><strong>Confundir girado con devengado.</strong> El girado es el pago; el devengado es la ejecución. Se parecen, pero responden preguntas distintas.</span></li>
+        <li><span class="num">03</span><span><strong>Olvidar el año seleccionado.</strong> Comparar el acumulado de un año cerrado con un año en curso produce conclusiones falsas.</span></li>
+        <li><span class="num">04</span><span><strong>Sumar niveles de gobierno.</strong> Sumar transferencias y ejecución de distintos niveles puede duplicar montos. Cada nivel se lee por separado.</span></li>
+        <li><span class="num">05</span><span><strong>Creer que 100 % de avance es sinónimo de buen gasto.</strong> El portal mide ejecución financiera, no calidad, oportunidad ni resultados. Gastar todo y gastar bien no son lo mismo.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 9 · Comprobación</p>
+      <h3>¿Quedó claro?</h3>
+      <p class="mini">Seis preguntas. Cada alternativa explica por qué es correcta o no.</p>
+      <div id="quiz-basico" class="quiz"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== NIVEL INTERMEDIO ===================== -->
+<div class="nivel" data-nivel="intermedio" id="nivel-intermedio" hidden>
+
+  <div class="nivel-intro">
+    <div class="cont">
+      <p class="eyebrow">Nivel 2 de 3</p>
+      <h2 class="display">Intermedio: ya sé entrar, ahora quiero analizar</h2>
+      <p>Aquí dejas de leer una fila y empiezas a construir una lectura. Vas a cruzar dimensiones, comparar entidades y años, entender por qué el presupuesto cambia a mitad de camino y calcular indicadores que convierten cifras sueltas en argumentos defendibles.</p>
+    </div>
+  </div>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 1</p>
+      <h3>Navegación multidimensional: el mismo dinero, muchas preguntas</h3>
+      <p>Cada filtro del portal es una forma distinta de cortar el mismo total. No es que existan varios presupuestos: es un solo monto visto desde ángulos diferentes. Dominar las dimensiones es dominar la herramienta.</p>
+      <div class="grid2">
+        <div class="tarjeta">
+          <h4>Dimensión institucional · ¿quién gasta?</h4>
+          <p class="mini" style="margin:0">Nivel de gobierno → Sector → <button class="t" data-g="pliego">Pliego</button> → <button class="t" data-g="ue">Unidad Ejecutora</button>. Responde por responsabilidad administrativa.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Dimensión funcional · ¿para qué?</h4>
+          <p class="mini" style="margin:0"><button class="t" data-g="funcion">Función</button> → División funcional → Grupo funcional. Responde en qué campo de acción del Estado se gasta: salud, educación, saneamiento, transporte.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Dimensión estratégica · ¿con qué lógica?</h4>
+          <p class="mini" style="margin:0"><button class="t" data-g="catpres">Categoría presupuestal</button> → <button class="t" data-g="producto">Producto</button> o <button class="t" data-g="proyecto">Proyecto</button> → <button class="t" data-g="actividad">Actividad</button>, acción de inversión u obra → <button class="t" data-g="meta">Meta</button>.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Dimensión financiera · ¿con qué plata?</h4>
+          <p class="mini" style="margin:0"><button class="t" data-g="fuente">Fuente de financiamiento</button> → <button class="t" data-g="rubro">Rubro</button> → Tipo de recurso. Distingue recursos ordinarios, canon, recursos directamente recaudados, endeudamiento y donaciones.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Dimensión económica · ¿en qué se convierte?</h4>
+          <p class="mini" style="margin:0">Categoría de gasto → <button class="t" data-g="generica">Genérica</button> → Subgenérica → <button class="t" data-g="especifica">Específica</button>. Distingue planillas, bienes y servicios, y adquisición de activos no financieros.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Dimensión geográfica · ¿dónde?</h4>
+          <p class="mini" style="margin:0">Departamento → Provincia → Distrito o municipalidad. Permite mirar el territorio, no solo la institución.</p>
+        </div>
+      </div>
+      <p class="nota">Truco de navegación: el orden en que activas los filtros no cambia el total, pero sí cambia la historia que puedes contar. Empieza siempre por la dimensión de tu pregunta, no por la que aparece primero en pantalla.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 2</p>
+      <h3>Las consultas hermanas: gasto no es todo</h3>
+      <ul class="limpia">
+        <li><span class="num">→</span><span><strong>Consulta de gasto.</strong> La más usada. Responde en qué se emplea el presupuesto.</span></li>
+        <li><span class="num">→</span><span><strong>Consulta de ingresos.</strong> Responde de dónde viene el dinero: recaudación por fuente y rubro. Indispensable para municipalidades con canon o con alta recaudación propia; explica por qué dos distritos vecinos tienen presupuestos incomparables.</span></li>
+        <li><span class="num">→</span><span><strong>Consulta de transferencias.</strong> Muestra los recursos que el nivel nacional transfiere a regiones y municipios. Sirve para rastrear si el dinero anunciado efectivamente llegó.</span></li>
+        <li><span class="num">→</span><span><strong>Consulta de inversiones.</strong> Enlaza con el mundo de <button class="t" data-g="invierte">Invierte.pe</button>: proyectos con código único, costo actualizado y avance. Es la puerta natural para fiscalizar obras.</span></li>
+      </ul>
+      <p class="nota">Regla práctica: si tu pregunta empieza con «por qué esta entidad tiene tanto/tan poco», la respuesta suele estar en ingresos y transferencias, no en gasto.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 3</p>
+      <h3>El calendario manda: ejecución mensual y estacionalidad</h3>
+      <p>El acumulado anual esconde el dato más revelador: <em>cuándo</em> se gastó. En el sector público peruano la ejecución se concentra sistemáticamente en el último trimestre, y muy especialmente en diciembre. Parte de eso es estructural: los procesos de selección toman meses y las valorizaciones de obra llegan tarde. Otra parte es la carrera por no devolver el saldo.</p>
+      <div class="chart-caja">
+        <h4>Ejecución acumulada vs. ritmo lineal de referencia</h4>
+        <p class="pie">La línea punteada es solo una referencia teórica (un doceavo por mes). Ninguna entidad ejecuta así, pero la distancia respecto de esa línea mide el rezago con claridad.</p>
+        <div class="lienzo"><canvas id="chartMensual"></canvas></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0" id="mensualBtns"></div>
+        <p class="aviso" style="margin-top:10px">Datos ilustrativos con fines didácticos.</p>
+      </div>
+      <p><strong>Cómo leerlo:</strong> una entidad al 30 % en agosto necesitaría ejecutar más del doble de su ritmo previo en el tramo final. Cuando eso ocurre, la pregunta correcta no es «¿llegará al 100 %?», sino «¿qué calidad tendrá un gasto comprimido en ocho semanas?».</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 4</p>
+      <h3>Comparar sin hacer trampa</h3>
+      <p>Un porcentaje solo cobra sentido junto a otro. Pero comparar mal es peor que no comparar. Tres criterios para elegir a los pares:</p>
+      <ul class="limpia">
+        <li><span class="num">01</span><span><strong>Escala similar.</strong> Una municipalidad distrital de 3 000 habitantes no se compara con una provincial de 200 000.</span></li>
+        <li><span class="num">02</span><span><strong>Estructura de gasto similar.</strong> Ejecutar planillas es fácil; ejecutar obras es difícil. Una entidad con presupuesto mayoritariamente de inversión siempre parecerá más lenta.</span></li>
+        <li><span class="num">03</span><span><strong>Mismo corte temporal.</strong> Mismo año y mismo mes, sin excepción.</span></li>
+      </ul>
+      <div class="chart-caja">
+        <h4>Avance de ejecución entre municipalidades pares</h4>
+        <p class="pie">Seis entidades comparables al mismo corte. La dispersión —no el promedio— es lo que abre preguntas.</p>
+        <div class="lienzo"><canvas id="chartComparado"></canvas></div>
+        <p class="aviso">Nombres y cifras ilustrativos.</p>
+      </div>
+      <p>Complemento útil cuando la escala difiere: el <strong>gasto per cápita</strong>. Divide el PIM o el devengado entre la población de la jurisdicción; puedes tomar las proyecciones oficiales de población del INEI. Convierte montos incomparables en una medida por habitante.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 5</p>
+      <h3>Cuando el presupuesto cambia a mitad del partido</h3>
+      <p>La diferencia entre PIA y PIM es una de las señales más ricas y menos leídas. El presupuesto se modifica durante el año por vías distintas, y cada una cuenta algo:</p>
+      <ul class="limpia">
+        <li><span class="num">→</span><span><button class="t" data-g="credito">Créditos suplementarios</button>: entra dinero nuevo al presupuesto de la entidad.</span></li>
+        <li><span class="num">→</span><span><button class="t" data-g="transferencia">Transferencias de partidas</button>: el dinero se mueve entre pliegos.</span></li>
+        <li><span class="num">→</span><span><strong>Modificaciones en el nivel funcional programático</strong>: la entidad reasigna internamente entre sus actividades y proyectos.</span></li>
+      </ul>
+      <p>Preguntas analíticas que nacen de aquí: ¿el PIM creció y la ejecución no? Entonces la entidad recibió más de lo que puede gestionar. ¿El PIM se redujo? Puede haber habido recorte o devolución de recursos no ejecutables. ¿Los recursos salieron de inversión hacia gasto corriente? Ese traslado cambia la naturaleza de lo prometido a la población.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 6</p>
+      <h3>En qué se convierte el dinero: la clasificación económica</h3>
+      <p>La <button class="t" data-g="generica">genérica de gasto</button> revela la naturaleza del presupuesto. Una entidad que destina casi todo a personal y a bienes y servicios difícilmente cerrará brechas de infraestructura, por mucho que su avance porcentual luzca alto.</p>
+      <div class="chart-caja">
+        <h4>Composición del gasto por genérica</h4>
+        <p class="pie">Gasto corriente frente a gasto de capital: la mezcla anticipa qué tan rápido y qué tan visible será la ejecución.</p>
+        <div class="lienzo"><canvas id="chartGenerica"></canvas></div>
+        <p class="aviso">Estructura ilustrativa.</p>
+      </div>
+      <p class="nota">Lectura fina: la genérica «adquisición de activos no financieros» es donde vive la inversión pública. Si esa porción crece en el PIM pero su devengado se estanca, tienes un caso claro de capacidad de gasto insuficiente en obras.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 7</p>
+      <h3>Presupuesto por Resultados: mirar por resultado, no por institución</h3>
+      <p>La <button class="t" data-g="catpres">categoría presupuestal</button> separa el presupuesto en tres bloques: <strong>programas presupuestales</strong>, <strong>acciones centrales</strong> y <strong>asignaciones presupuestarias que no resultan en productos</strong>. Los programas presupuestales son la expresión del enfoque de <button class="t" data-g="ppr">Presupuesto por Resultados</button>: agrupan recursos de distintas entidades alrededor de un resultado esperado.</p>
+      <p>Esto habilita una consulta poderosa: en lugar de preguntar «cuánto gastó tal municipalidad», puedes preguntar «cuánto se gastó en el país en el programa de reducción de la desnutrición infantil, quién lo ejecutó y en qué regiones avanzó menos». La misma herramienta, una pregunta mucho mejor.</p>
+      <p class="nota">Advertencia metodológica: el portal muestra el gasto asociado al programa, no el resultado alcanzado. Para el resultado hay que ir a los indicadores de las encuestas oficiales. Confundir gasto ejecutado con resultado logrado es el error clásico del análisis apurado.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 8</p>
+      <h3>Sacar la tabla del portal y trabajarla en Excel</h3>
+      <ul class="limpia">
+        <li><span class="num">01</span><span><strong>Fija la consulta antes de exportar.</strong> Año, nivel, filtros y periodicidad. Lo que exportas es exactamente lo que ves en pantalla.</span></li>
+        <li><span class="num">02</span><span><strong>Descarga y revisa el encabezado.</strong> Suele traer filas de título y notas antes de la tabla; elimínalas para dejar una fila de encabezados limpia.</span></li>
+        <li><span class="num">03</span><span><strong>Convierte los montos a número.</strong> Los separadores de miles y los espacios hacen que Excel los lea como texto. Sin eso, ninguna fórmula funcionará.</span></li>
+        <li><span class="num">04</span><span><strong>Separa el código del nombre.</strong> Las filas suelen venir como «150101: NOMBRE». Divide en dos columnas: el código es tu llave para cruzar con otras bases.</span></li>
+        <li><span class="num">05</span><span><strong>Calcula tus columnas.</strong> Avance = Devengado/PIM. Variación = PIM/PIA − 1. Brecha de giro = Devengado − Girado.</span></li>
+        <li><span class="num">06</span><span><strong>Documenta la descarga.</strong> Anota fecha y hora de consulta. Como el registro se actualiza a diario, una misma consulta hecha en dos momentos da resultados distintos, y eso debe declararse.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="modulo" id="calculadora">
+    <div class="cont">
+      <p class="eyebrow">Módulo 9 · Herramienta</p>
+      <h3>Calculadora de indicadores de ejecución</h3>
+      <p>Ingresa los cinco valores que ves en el portal y obtén la lectura completa, con interpretación en lenguaje llano.</p>
+      <div class="tarjeta">
+        <div class="grid3">
+          <label style="display:block"><span class="eyebrow">PIA (S/)</span><input id="cPia" class="dato" inputmode="decimal" value="8400000" style="width:100%; padding:10px; margin-top:6px; border:1px solid var(--linea); border-radius:var(--r); font-size:15px"></label>
+          <label style="display:block"><span class="eyebrow">PIM (S/)</span><input id="cPim" class="dato" inputmode="decimal" value="13950000" style="width:100%; padding:10px; margin-top:6px; border:1px solid var(--linea); border-radius:var(--r); font-size:15px"></label>
+          <label style="display:block"><span class="eyebrow">Devengado (S/)</span><input id="cDev" class="dato" inputmode="decimal" value="5021000" style="width:100%; padding:10px; margin-top:6px; border:1px solid var(--linea); border-radius:var(--r); font-size:15px"></label>
+          <label style="display:block"><span class="eyebrow">Girado (S/)</span><input id="cGir" class="dato" inputmode="decimal" value="4680000" style="width:100%; padding:10px; margin-top:6px; border:1px solid var(--linea); border-radius:var(--r); font-size:15px"></label>
+          <label style="display:block"><span class="eyebrow">Mes de corte</span>
+            <select id="cMes" style="width:100%; padding:10px; margin-top:6px; border:1px solid var(--linea); border-radius:var(--r); font-size:15px; font-family:var(--f-dato)">
+              <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9" selected>Setiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select></label>
+          <div style="display:flex; align-items:flex-end"><button class="btn btn-p" id="cBtn" type="button" style="width:100%">Calcular</button></div>
+        </div>
+        <div id="cSalida" style="margin-top:20px" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 10 · Comprobación</p>
+      <h3>¿Listo para el nivel avanzado?</h3>
+      <div id="quiz-intermedio" class="quiz"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== NIVEL AVANZADO ===================== -->
+<div class="nivel" data-nivel="avanzado" id="nivel-avanzado" hidden>
+
+  <div class="nivel-intro">
+    <div class="cont">
+      <p class="eyebrow">Nivel 3 de 3</p>
+      <h2 class="display">Avanzado: investigar, fiscalizar y auditar</h2>
+      <p>Este nivel asume que ya navegas con soltura. Aquí la Consulta Amigable deja de ser una pantalla y se convierte en una fuente de datos: se descarga de forma sistemática, se cruza con otros registros públicos, se somete a preguntas de investigación y se usa para identificar riesgos con método —y con prudencia—.</p>
+    </div>
+  </div>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 1</p>
+      <h3>De la consulta al conjunto de datos</h3>
+      <ul class="limpia">
+        <li><span class="num">01</span><span><strong>Define la unidad de observación antes de descargar.</strong> ¿Entidad-año? ¿Entidad-año-genérica? ¿Proyecto-año? Toda la estructura de la descarga depende de esa decisión.</span></li>
+        <li><span class="num">02</span><span><strong>Descarga por bloques homogéneos.</strong> Un archivo por año con la misma combinación de filtros. Nombra los archivos con una convención estable que incluya año, dimensión y fecha de extracción.</span></li>
+        <li><span class="num">03</span><span><strong>Conserva los códigos, no solo los nombres.</strong> Los nombres de entidades y clasificadores cambian entre años; los códigos permiten empatar series largas.</span></li>
+        <li><span class="num">04</span><span><strong>Controla los cambios de clasificador.</strong> Las estructuras programáticas y funcionales se modifican con el tiempo. Antes de comparar diez años, verifica que la categoría signifique lo mismo en ambos extremos.</span></li>
+        <li><span class="num">05</span><span><strong>Deflacta.</strong> Para series multianuales, expresa los montos en soles constantes con un índice de precios oficial. Comparar soles corrientes de 2015 con los de 2026 exagera el crecimiento.</span></li>
+        <li><span class="num">06</span><span><strong>Documenta la extracción.</strong> Fecha, hora, filtros exactos y versión del archivo. Sin eso, tu trabajo no es replicable, y un resultado no replicable no es evidencia.</span></li>
+      </ul>
+      <p class="nota">Complemento obligado: el MEF publica además conjuntos de datos abiertos con la información presupuestal. Cuando necesites volumen, esa vía es más eficiente que raspar la consulta pantalla por pantalla.</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 2</p>
+      <h3>Triangulación: qué no puede responder la Consulta Amigable sola</h3>
+      <p>El portal dice cuánto se devengó. No dice a quién se pagó, si la obra existe, ni si el proceso fue competitivo. Para eso hay que cruzar fuentes.</p>
+      <div class="grid2">
+        <div class="tarjeta">
+          <h4>Banco de Inversiones · Invierte.pe</h4>
+          <p class="mini" style="margin:0">Ficha del proyecto, código único de inversión, costo actualizado, estado y avance. Responde: ¿qué es exactamente esta inversión y cómo evolucionó su costo?</p>
+        </div>
+        <div class="tarjeta">
+          <h4>SEACE</h4>
+          <p class="mini" style="margin:0">Procedimientos de selección, postores, contratos y montos adjudicados. Responde: ¿quién se llevó el contrato y en qué condiciones?</p>
+        </div>
+        <div class="tarjeta">
+          <h4>INFOBRAS · Contraloría</h4>
+          <p class="mini" style="margin:0">Ejecución física de obras públicas, con registro fotográfico y estado de avance. Responde: ¿lo que se pagó existe en el territorio?</p>
+        </div>
+        <div class="tarjeta">
+          <h4>INEI, RENAMU y portales de transparencia estándar</h4>
+          <p class="mini" style="margin:0">Población, características municipales, personal, documentos de gestión. Aportan los denominadores y el contexto institucional.</p>
+        </div>
+      </div>
+      <p class="nota">La secuencia investigativa que casi siempre funciona: <strong>Consulta Amigable</strong> (dónde hay mucho dinero o poca ejecución) → <strong>Invierte.pe</strong> (qué proyecto es) → <strong>SEACE</strong> (quién lo ejecuta) → <strong>INFOBRAS y verificación en campo</strong> (si es real).</p>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 3</p>
+      <h3>Preguntas de investigación que estos datos sí soportan</h3>
+      <div class="grid2">
+        <div class="tarjeta">
+          <h4>Capacidad de ejecución</h4>
+          <p class="mini" style="margin:0">Determinantes del avance presupuestal con datos de panel por entidad y año. Variables candidatas: tamaño del PIM, participación de inversión, fuente de financiamiento, tipo y tamaño de municipalidad, rotación de personal.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Eficiencia relativa</h4>
+          <p class="mini" style="margin:0">Análisis envolvente de datos (DEA) usando el gasto como insumo y productos sectoriales como salidas; índice de Malmquist para descomponer el cambio de productividad en el tiempo.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Segunda etapa</h4>
+          <p class="mini" style="margin:0">Regresión Tobit o modelos fraccionarios sobre los puntajes de eficiencia, para explorar qué factores institucionales se asocian con mejor desempeño.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Equidad territorial</h4>
+          <p class="mini" style="margin:0">Distribución per cápita del gasto por función y departamento, y su relación con indicadores de brecha social. Requiere combinar con datos censales y de encuestas.</p>
+        </div>
+      </div>
+      <div class="chart-caja">
+        <h4>Serie multianual: PIM y devengado</h4>
+        <p class="pie">En series largas, lo interesante rara vez es el nivel: es la brecha entre lo asignado y lo ejecutado, y si esa brecha se cierra o se ensancha.</p>
+        <div class="lienzo"><canvas id="chartHistorico"></canvas></div>
+        <p class="aviso">Serie ilustrativa, no corresponde a una entidad real.</p>
+      </div>
+      <p class="nota">Sesgos que hay que declarar: el gasto devengado no mide calidad ni cobertura; los productos sectoriales provienen de fuentes distintas con sus propios errores de medición; y las entidades no son comparables sin controlar escala y estructura de gasto.</p>
+    </div>
+  </section>
+
+  <section class="modulo" id="ciclo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 4</p>
+      <h3>El reloj del ciclo presupuestal</h3>
+      <p class="mini">Cada etapa habilita una consulta distinta. Toca cada fase.</p>
+      <div id="ciclo-tabs" style="display:flex; gap:8px; flex-wrap:wrap; margin:14px 0"></div>
+      <div class="tarjeta" id="cicloDetalle" aria-live="polite" style="min-height:120px"></div>
+    </div>
+  </section>
+
+  <section class="modulo" id="banderas">
+    <div class="cont">
+      <p class="eyebrow">Módulo 5 · Panel de riesgo</p>
+      <h3>Banderas rojas: señales, no veredictos</h3>
+      <p>Cada una de estas señales abre una pregunta legítima. Ninguna, por sí sola, prueba una irregularidad. Todas tienen explicaciones institucionales posibles, y un análisis serio las considera antes de afirmar nada.</p>
+      <p class="aviso">Uso responsable: una bandera roja es una hipótesis de trabajo. Difundirla como acusación es un error técnico y puede ser una injusticia.</p>
+      <div id="banderasLista" style="margin-top:18px"></div>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 6</p>
+      <h3>Uso institucional en el control gubernamental</h3>
+      <p>Para quienes trabajan dentro del Sistema Nacional de Control, la Consulta Amigable es insumo temprano y barato para decidir dónde mirar:</p>
+      <ul class="limpia">
+        <li><span class="num">→</span><span><strong>Planeamiento del control.</strong> Priorizar entidades, unidades ejecutoras y proyectos según materialidad presupuestal y comportamiento de ejecución.</span></li>
+        <li><span class="num">→</span><span><strong>Control simultáneo.</strong> Detectar procesos en curso con alta materialidad para acompañarlos mientras aún es posible corregir, en lugar de constatar el daño después.</span></li>
+        <li><span class="num">→</span><span><strong>Orientación de oficio.</strong> Advertir oportunamente sobre situaciones que ponen en riesgo el resultado esperado, como el rezago crítico de una inversión.</span></li>
+        <li><span class="num">→</span><span><strong>Seguimiento de inversiones.</strong> Contrastar la ejecución financiera con el avance físico registrado, y explicar las divergencias.</span></li>
+        <li><span class="num">→</span><span><strong>Sustento de informes.</strong> Cifras oficiales, trazables y verificables por terceros, con fecha de extracción declarada.</span></li>
+      </ul>
+      <p class="nota">El dato presupuestal orienta el control; no lo reemplaza. La evidencia se construye con documentación, verificación física y contradicción con el auditado.</p>
+    </div>
+  </section>
+
+  <section class="modulo" id="ciudadano">
+    <div class="cont">
+      <p class="eyebrow">Módulo 7</p>
+      <h3>Del hallazgo a la acción ciudadana</h3>
+      <p>Encontraste algo que no cuadra. ¿Ahora qué? Estas son las vías institucionales, en orden creciente de formalidad:</p>
+      <ul class="limpia">
+        <li><span class="num">01</span><span><strong>Solicitud de acceso a la información pública</strong> a la entidad, pidiendo el sustento de lo que viste. Es gratuita y la entidad está obligada a responder en el plazo legal.</span></li>
+        <li><span class="num">02</span><span><strong>Audiencia pública de rendición de cuentas</strong> del gobierno regional o local: pregunta con la cifra en la mano, no con la impresión.</span></li>
+        <li><span class="num">03</span><span><strong>Presupuesto participativo</strong>: el espacio donde se decide, con anticipación, en qué se invertirá.</span></li>
+        <li><span class="num">04</span><span><strong>Comités de vigilancia y control</strong> reconocidos por la propia entidad o promovidos por la Contraloría.</span></li>
+        <li><span class="num">05</span><span><strong>Denuncia ciudadana</strong> ante la Contraloría General de la República cuando hay indicios concretos y documentables.</span></li>
+        <li><span class="num">06</span><span><strong>Difusión responsable</strong>: publica el dato con su fuente, su fecha y sus límites. Un dato bien presentado presiona más que una denuncia mal sustentada.</span></li>
+      </ul>
+
+      <div class="tarjeta">
+        <h4>Plantilla · Solicitud de acceso a la información pública</h4>
+        <p class="mini">Edita los campos entre corchetes y cópiala.</p>
+        <textarea id="plantilla" rows="14" style="width:100%; font-family:var(--f-dato); font-size:13.5px; line-height:1.6; padding:12px; border:1px solid var(--linea); border-radius:var(--r); background:var(--papel-3)"></textarea>
+        <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+          <button class="btn btn-p" id="copiarBtn" type="button">Copiar texto</button>
+          <span id="copiarMsg" class="dato" style="font-size:13px; color:var(--verde)"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 8</p>
+      <h3>Los límites de la fuente (decirlos es parte del rigor)</h3>
+      <ul class="limpia">
+        <li><span class="num">→</span><span><strong>Mide ejecución financiera, no resultados.</strong> Un 100 % de avance no dice nada sobre si la población recibió un servicio mejor.</span></li>
+        <li><span class="num">→</span><span><strong>No identifica proveedores ni contratos.</strong> Esa información vive en otros registros.</span></li>
+        <li><span class="num">→</span><span><strong>Hay desfases de registro.</strong> El dato depende de que la entidad registre a tiempo; consultas de días distintos pueden diferir.</span></li>
+        <li><span class="num">→</span><span><strong>Los agregados esconden heterogeneidad.</strong> Un pliego con buen promedio puede tener unidades ejecutoras en situación crítica.</span></li>
+        <li><span class="num">→</span><span><strong>La comparabilidad intertemporal es frágil.</strong> Cambios de clasificadores y de estructura institucional rompen series si no se controlan.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="modulo" id="checklist">
+    <div class="cont">
+      <p class="eyebrow">Módulo 9 · Herramienta</p>
+      <h3>Mi primera fiscalización ciudadana en 10 pasos</h3>
+      <p class="mini">Marca cada paso conforme lo completes. Puedes imprimir la lista para trabajarla fuera de pantalla.</p>
+      <div class="tarjeta" id="checkCaja"></div>
+      <button class="btn btn-s" id="imprimirBtn" type="button" style="color:var(--tinta); border-color:var(--linea)">Imprimir la lista</button>
+    </div>
+  </section>
+
+  <section class="modulo">
+    <div class="cont">
+      <p class="eyebrow">Módulo 10 · Comprobación</p>
+      <h3>Evaluación final</h3>
+      <div id="quiz-avanzado" class="quiz"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== GLOSARIO Y HERRAMIENTAS ===================== -->
+<section class="modulo" id="glosario-sec" style="background:var(--papel-2); border-top:1px solid var(--linea); padding-top:36px">
+  <div class="cont">
+    <p class="eyebrow">Referencia permanente</p>
+    <h3>Glosario</h3>
+    <input id="glosBuscar" placeholder="Buscar un término…" aria-label="Buscar en el glosario" style="width:100%; max-width:420px; padding:11px 13px; border:1px solid var(--linea); border-radius:var(--r); font-size:15px; margin:10px 0 18px">
+    <div id="glosLista" class="grid2"></div>
+  </div>
+</section>
+
+<section class="modulo" id="herramientas">
+  <div class="cont">
+    <p class="eyebrow">Caja de herramientas</p>
+    <h3>Dónde consultar de verdad</h3>
+    <div class="grid2">
+      <div class="tarjeta">
+        <h4>Portal de Transparencia Económica · MEF</h4>
+        <p class="mini">Punto de entrada oficial a la Consulta Amigable de gasto, ingresos, transferencias e inversiones.</p>
+        <a class="btn btn-p" href="https://www.mef.gob.pe/es/portal-de-transparencia-economica" target="_blank" rel="noopener">Abrir</a>
+      </div>
+      <div class="tarjeta">
+        <h4>Ministerio de Economía y Finanzas</h4>
+        <p class="mini">Normativa presupuestal, directivas, clasificadores y datos abiertos. Desde aquí se llega a los módulos de inversiones.</p>
+        <a class="btn btn-s" href="https://www.mef.gob.pe" target="_blank" rel="noopener" style="color:var(--tinta); border-color:var(--linea)">Abrir</a>
+      </div>
+      <div class="tarjeta">
+        <h4>Contraloría General de la República</h4>
+        <p class="mini">Denuncia ciudadana, informes de control e INFOBRAS para el seguimiento de obras públicas.</p>
+        <a class="btn btn-s" href="https://www.gob.pe/contraloria" target="_blank" rel="noopener" style="color:var(--tinta); border-color:var(--linea)">Abrir</a>
+      </div>
+      <div class="tarjeta">
+        <h4>OSCE · SEACE</h4>
+        <p class="mini">Procedimientos de selección, contratos y proveedores del Estado.</p>
+        <a class="btn btn-s" href="https://www.gob.pe/osce" target="_blank" rel="noopener" style="color:var(--tinta); border-color:var(--linea)">Abrir</a>
+      </div>
+    </div>
+    <p class="nota">Los enlaces llevan a las páginas institucionales principales. Desde ellas se navega a cada módulo específico, que es más estable que memorizar una dirección profunda.</p>
+  </div>
+</section>
+</main>
+
+<style>
+/* ======== COMPONENTES: quiz, banderas, ciclo, checklist, glosario, pie ======== */
+.quiz-pregunta{background:var(--papel-2); border:1px solid var(--linea); border-radius:var(--r); padding:18px; margin:14px 0}
+.quiz-pregunta > p{margin:0 0 12px; font-weight:600}
+.quiz-op{
+  display:block; width:100%; text-align:left; background:var(--papel-3); border:1px solid var(--linea-2);
+  border-radius:var(--r); padding:11px 13px; margin:7px 0; cursor:pointer; font:inherit; font-size:15.5px; color:inherit;
+}
+.quiz-op:hover{border-color:var(--tinta-3)}
+.quiz-op.ok{background:#DBF0E9; border-color:var(--verde)}
+.quiz-op.no{background:#F7DDE3; border-color:var(--sello)}
+.quiz-fb{font-size:14.5px; color:var(--texto-suave); margin:8px 0 0; padding-left:2px}
+.quiz-marcador{font-family:var(--f-dato); font-size:13px; letter-spacing:.05em; color:var(--tinta-3); margin-top:10px}
+
+.bandera{background:var(--papel-2); border:1px solid var(--linea); border-left:5px solid var(--ambar); border-radius:var(--r); margin:10px 0}
+.bandera summary{padding:14px 16px; cursor:pointer; font-weight:600; list-style:none; display:flex; gap:12px; align-items:center}
+.bandera summary::-webkit-details-marker{display:none}
+.bandera .luz{width:12px; height:12px; border-radius:50%; flex:none; background:var(--ambar)}
+.bandera[data-riesgo="alto"]{border-left-color:var(--sello)} .bandera[data-riesgo="alto"] .luz{background:var(--sello)}
+.bandera[data-riesgo="medio"]{border-left-color:var(--ambar)} .bandera[data-riesgo="medio"] .luz{background:var(--ambar)}
+.bandera-cuerpo{padding:0 16px 16px 33px}
+.bandera-cuerpo h5{font-family:var(--f-dato); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--tinta-3); margin:12px 0 3px}
+.bandera-cuerpo p{margin:0; font-size:15.5px}
+
+.ciclo-tab{
+  font-family:var(--f-dato); font-size:12.5px; letter-spacing:.05em; text-transform:uppercase;
+  background:var(--papel-2); border:1px solid var(--linea); border-radius:var(--r); padding:9px 13px; cursor:pointer; color:var(--tinta);
+}
+.ciclo-tab[aria-pressed="true"]{background:var(--tinta); color:#fff; border-color:var(--tinta)}
+
+.check-item{display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--linea-2)}
+.check-item:last-child{border-bottom:0}
+.check-item input{width:20px; height:20px; margin-top:3px; flex:none; accent-color:var(--verde)}
+.check-item label{font-size:15.5px}
+.check-item input:checked + label{color:var(--texto-suave); text-decoration:line-through}
+
+.glos-item{background:var(--papel-3); border:1px solid var(--linea-2); border-radius:var(--r); padding:13px 15px}
+.glos-item h5{margin:0 0 4px; font-family:var(--f-dato); font-size:13px; letter-spacing:.04em; color:var(--sello)}
+.glos-item p{margin:0; font-size:15px; color:var(--tinta-2)}
+
+#popover{
+  position:fixed; left:0; right:0; bottom:0; z-index:90; transform:translateY(105%);
+  transition:transform .25s ease; background:var(--tinta); color:#fff; padding:18px 20px 22px;
+  border-top:3px solid var(--sello-2); box-shadow:0 -10px 30px rgba(0,0,0,.25);
+}
+#popover.abierto{transform:translateY(0)}
+#popover h4{margin:0 0 6px; font-family:var(--f-dato); font-size:13px; letter-spacing:.07em; text-transform:uppercase; color:var(--sello-2)}
+#popover p{margin:0; max-width:62ch; color:#d3dce4; font-size:15.5px}
+#popover .cerrar{position:absolute; top:10px; right:14px; background:none; border:0; color:#9fb0c0; font-size:24px; cursor:pointer; line-height:1}
+@media(min-width:760px){#popover{left:auto; right:24px; bottom:24px; max-width:440px; border-radius:var(--r); border-top:0; border-left:3px solid var(--sello-2)}}
+
+/* ======== PIE / AUTORÍA ======== */
+.pie-sitio{background:var(--tinta); color:#fff; padding:56px 0 40px; margin-top:20px}
+.pie-sitio::before{content:""; display:block}
+.perfil{display:grid; grid-template-columns:auto 1fr; gap:26px; align-items:start}
+@media(max-width:640px){.perfil{grid-template-columns:1fr; gap:18px}}
+.perfil-foto{
+  width:152px; height:186px; border-radius:2px; object-fit:cover; object-position:center top;
+  border:1px solid rgba(255,255,255,.25); background:var(--tinta-2);
+}
+@media(max-width:640px){.perfil-foto{width:126px; height:154px}}
+.perfil h3{font-family:var(--f-display); font-variation-settings:'wdth' 110; font-weight:800; font-size:clamp(22px,3.4vw,30px); margin:0 0 4px; letter-spacing:-.01em}
+.perfil .cargo{font-family:var(--f-dato); font-size:13px; color:var(--sello-2); letter-spacing:.03em; margin:0 0 14px}
+.perfil p{color:#c1cdd7; font-size:15.5px; max-width:66ch}
+.perfil .cv-rot{font-family:var(--f-dato); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--sello-2); margin:22px 0 2px}
+.perfil ul{margin:6px 0 0; padding:0; list-style:none; color:#c1cdd7; font-size:15px}
+.perfil ul li{padding:6px 0; border-bottom:1px solid rgba(255,255,255,.12)}
+.perfil ul li:last-child{border-bottom:0}
+.redes{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px}
+.red{
+  display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:#fff;
+  border:1px solid rgba(255,255,255,.32); border-radius:var(--r); padding:9px 14px;
+  font-family:var(--f-dato); font-size:13px; letter-spacing:.03em;
+}
+.red:hover{border-color:#fff; background:rgba(255,255,255,.07)}
+.red svg{width:16px; height:16px; fill:currentColor; flex:none}
+.legal{margin-top:34px; padding-top:20px; border-top:1px solid rgba(255,255,255,.16); color:#8fa3b4; font-size:13.5px}
+.legal p{max-width:78ch; margin:0 0 8px}
+
+@media print{
+  .barra,.hero,.pie-sitio,#popover,.modulo:not(#checklist),.nivel-intro,#glosario-sec,#herramientas{display:none !important}
+  body{background:#fff}
+  #checklist{display:block !important}
+}
+</style>
+
+<div id="popover" role="dialog" aria-live="polite" aria-label="Definición del término" hidden>
+  <button class="cerrar" id="popCerrar" aria-label="Cerrar definición">&times;</button>
+  <h4 id="popTitulo"></h4>
+  <p id="popTexto"></p>
+</div>
+
+<!-- ===================== PIE / AUTORÍA ===================== -->
+<footer class="pie-sitio">
+  <div class="cont">
+    <p class="eyebrow" style="color:#8fa3b4">Autoría</p>
+    <div class="perfil" style="margin-top:16px">
+      <img class="perfil-foto" src="data:image/jpeg;base64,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" alt="Fotografía de Gilmer Sánchez Valenzuela">
+      <div>
+        <h3>Gilmer Sánchez Valenzuela</h3>
+        <p class="cargo">Candidato a Doctor en Economía (UCM, España) | Especialista en control gubernamental y finanzas públicas</p>
+        <p>Economista con trayectoria en el Sistema Nacional de Control como Jefe de Órgano de Control Institucional en entidades del Estado peruano, y docente de posgrado en gestión pública, presupuesto público, finanzas y auditoría. Su trabajo combina el ejercicio del control gubernamental con la investigación aplicada sobre eficiencia del gasto e inversión pública.</p>
+        <p class="cv-rot">Formación académica</p>
+        <ul>
+          <li><strong>Doctorado en Economía</strong> · Universidad Complutense de Madrid, España · desde octubre de 2020 <em>(en curso)</em></li>
+          <li><strong>Maestría en Auditoría y Control Gubernamental Internacional</strong> · Universidad de Buenos Aires, Argentina · desde marzo de 2025 <em>(en curso)</em></li>
+          <li><strong>Máster en Crecimiento y Desarrollo Sostenible</strong> · Universidad de Castilla-La Mancha, España · 2024</li>
+          <li><strong>Máster en Economía, Regulación y Competencia de los Servicios Públicos</strong> · Universitat de Barcelona, España · 2017-2018</li>
+          <li><strong>Maestría en Finanzas</strong> · Universidad del Pacífico, Perú · 2015</li>
+          <li><strong>Economista</strong> · Universidad Nacional de San Antonio Abad del Cusco, Perú · 2009</li>
+        </ul>
+        <p class="cv-rot">Trayectoria</p>
+        <ul>
+          <li><strong>Control gubernamental.</strong> Jefatura de Órgano de Control Institucional en entidades del Estado peruano bajo el ámbito de la Contraloría General de la República.</li>
+          <li><strong>Docencia de posgrado.</strong> Cursos de finanzas, presupuesto público, inversión pública y auditoría en maestrías de Gestión Pública.</li>
+          <li><strong>Investigación.</strong> Eficiencia del gasto y de empresas públicas (DEA, Malmquist, Tobit), inversión pública y condiciones de vida, e implementación de las NICSP en el Perú. Ganador del concurso regional OLACEFS 2024-2025 sobre el impacto de las Entidades Fiscalizadoras Superiores.</li>
+        </ul>
+
+        <div class="redes">
+          <a class="red" href="https://www.linkedin.com/in/gilmersv/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 8.98h4V21H3zM9 8.98h3.8v1.64h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.76V21h-4v-5.7c0-1.36-.03-3.1-1.9-3.1-1.9 0-2.2 1.48-2.2 3v5.8H9z"/></svg>
+            LinkedIn
+          </a>
+          <!-- Enlace de búsqueda por nombre. Reemplázalo por la URL directa de tu perfil cuando la tengas. -->
+          <a class="red" href="https://www.facebook.com/search/top?q=Gilmer%20S%C3%A1nchez%20Valenzuela" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0022 12z"/></svg>
+            Facebook · Gilmer Sánchez Valenzuela
+          </a>
+          <a class="red" href="mailto:gilmersv@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A1.5 1.5 0 013.5 4h17A1.5 1.5 0 0122 5.5v.3l-10 5.9L2 5.8zM2 8.05V18.5A1.5 1.5 0 003.5 20h17a1.5 1.5 0 001.5-1.5V8.05l-9.49 5.6a1 1 0 01-1.02 0z"/></svg>
+            gilmersv@gmail.com
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="legal">
+      <p>Plataforma educativa de acceso libre. <strong>No es un producto oficial</strong> del Ministerio de Economía y Finanzas ni de la Contraloría General de la República, y no representa la posición institucional de ninguna entidad pública.</p>
+      <p>Todas las cifras, tablas y gráficos incluidos son <strong>ilustrativos</strong> y fueron construidos con fines didácticos. La información oficial y actualizada debe consultarse directamente en el Portal de Transparencia Económica del MEF.</p>
+      <p>Se autoriza su uso y difusión con fines educativos citando la fuente.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. DATOS (todos ilustrativos)
+   ============================================================ */
+
+const GLOSARIO = {
+  siaf:["SIAF","Sistema Integrado de Administración Financiera. Es el sistema donde las entidades públicas registran sus operaciones de ingresos y gastos. La Consulta Amigable muestra al público lo que las entidades registran ahí."],
+  pia:["PIA · Presupuesto Institucional de Apertura","Presupuesto aprobado para la entidad al inicio del ejercicio. Es el punto de partida del año, no la referencia para medir avance."],
+  pim:["PIM · Presupuesto Institucional Modificado","Presupuesto vigente a la fecha de consulta, después de las modificaciones ocurridas durante el año. Es el denominador correcto para calcular el avance."],
+  cert:["Certificación","Acto por el cual se acredita que existe crédito presupuestario disponible y libre de afectación para atender un gasto. Reserva el dinero, pero todavía no obliga a nada frente a un tercero."],
+  comp:["Compromiso","Obligación asumida por la entidad tras un acto aprobado, como un contrato o una orden. A partir de aquí hay un tercero con derecho a exigir."],
+  dev:["Devengado","Reconocimiento de la obligación de pago porque el bien fue recibido o el servicio prestado y se otorgó la conformidad. Es la medida estándar de ejecución del gasto."],
+  gir:["Girado","Pago efectivamente emitido a favor del acreedor. Siempre es igual o menor al devengado."],
+  avance:["Avance %","Devengado dividido entre el PIM, multiplicado por cien. Mide qué proporción del presupuesto vigente ya se ejecutó."],
+  pliego:["Pliego","Entidad titular de un presupuesto, con capacidad de decidir sobre él. Un ministerio, un gobierno regional o una municipalidad son pliegos."],
+  ue:["Unidad Ejecutora","Instancia dentro del pliego que administra y ejecuta operativamente el presupuesto. Un mismo pliego puede tener varias unidades ejecutoras con desempeños muy distintos."],
+  funcion:["Función","Nivel máximo de la clasificación funcional: el campo de acción del Estado donde se aplica el gasto, como educación, salud, transporte o saneamiento."],
+  catpres:["Categoría presupuestal","Clasifica el presupuesto en programas presupuestales, acciones centrales y asignaciones presupuestarias que no resultan en productos."],
+  ppr:["Presupuesto por Resultados","Enfoque de gestión que vincula la asignación de recursos con productos y resultados medibles a favor de la población, articulando entidades alrededor de un mismo objetivo."],
+  producto:["Producto","Conjunto de bienes y servicios que la entidad entrega a una población objetivo dentro de un programa presupuestal."],
+  proyecto:["Proyecto de inversión","Intervención temporal orientada a crear, ampliar, mejorar o recuperar la capacidad de producción de bienes o servicios públicos. Cada uno tiene un código único de inversión."],
+  actividad:["Actividad","Acción permanente o continua que consume recursos para entregar un producto o mantener la operación de la entidad."],
+  meta:["Meta presupuestaria","Expresión concreta y cuantificable de lo que se espera lograr con los recursos asignados a una actividad o proyecto, en un lugar y periodo determinados."],
+  fuente:["Fuente de financiamiento","Origen de los recursos: recursos ordinarios, recursos directamente recaudados, recursos por operaciones oficiales de crédito, donaciones y transferencias, y recursos determinados."],
+  rubro:["Rubro","Desagregación de la fuente de financiamiento. Aquí aparecen, por ejemplo, el canon y sobrecanon, las regalías y el Fondo de Compensación Municipal."],
+  generica:["Genérica de gasto","Nivel agregado de la clasificación económica. Las más frecuentes: personal y obligaciones sociales, pensiones, bienes y servicios, donaciones y transferencias, otros gastos, y adquisición de activos no financieros."],
+  especifica:["Específica de gasto","Máximo nivel de detalle de la clasificación económica. Permite ver, por ejemplo, gastos en combustible, en servicios de consultoría o en construcción de edificios."],
+  credito:["Crédito suplementario","Modificación presupuestaria que incrementa el presupuesto de la entidad con mayores recursos respecto de los estimados originalmente."],
+  transferencia:["Transferencia de partidas","Modificación presupuestaria mediante la cual se trasladan recursos entre pliegos."],
+  invierte:["Invierte.pe","Sistema Nacional de Programación Multianual y Gestión de Inversiones. Su Banco de Inversiones registra cada proyecto con código único, costo actualizado, estado y avance."],
+  corriente:["Gasto corriente","Gasto destinado a la operación regular del Estado: planillas, pensiones, bienes y servicios. Se ejecuta con relativa facilidad."],
+  capital:["Gasto de capital","Gasto orientado a incrementar el patrimonio público, principalmente inversión en infraestructura y equipamiento. Es el más difícil de ejecutar y el más visible para la población."],
+  seace:["SEACE","Sistema Electrónico de Contrataciones del Estado. Registra los procedimientos de selección, los contratos y los proveedores adjudicados."],
+  infobras:["INFOBRAS","Sistema de la Contraloría General de la República que registra información sobre la ejecución física de obras públicas, incluyendo avance y registro fotográfico."],
+  saldo:["Saldo no ejecutado","Diferencia entre el PIM y el devengado al cierre. Refleja recursos que estuvieron disponibles y no se convirtieron en bienes o servicios."],
+  percapita:["Gasto per cápita","Monto de presupuesto o de ejecución dividido entre la población de la jurisdicción. Permite comparar entidades de tamaños distintos."],
+  transparencia:["Transparencia presupuestal","Principio por el cual la información sobre el uso de los recursos públicos es accesible al ciudadano sin necesidad de justificar el pedido."],
+  controlsocial:["Control social","Participación organizada de la ciudadanía en la vigilancia del uso de los recursos públicos, complementaria al control gubernamental a cargo del Sistema Nacional de Control."],
+  simultaneo:["Control simultáneo","Modalidad de control que se ejerce mientras el proceso está en curso, con el fin de alertar oportunamente sobre situaciones que ponen en riesgo su resultado."],
+  arrastre:["Proyecto de arrastre","Proyecto de inversión que continúa su ejecución en ejercicios posteriores al de su inicio. Un arrastre prolongado con avance mínimo es una señal de alerta."]
+};
+
+const CADENA = {
+  pia:["PIA · el plan de enero","Es el presupuesto con el que la entidad arrancó el año. Si solo miras esta cifra, estás mirando una foto vencida."],
+  pim:["PIM · el plan vigente","Aquí está la sorpresa: es mayor que el PIA porque durante el año entraron más recursos o se reasignaron partidas. Todo cálculo serio de avance usa el PIM como denominador."],
+  cert:["Certificación · el dinero apartado","La entidad verificó que hay crédito presupuestario disponible y lo reservó. Es una promesa interna: todavía no hay nadie afuera esperando el pago."],
+  comp:["Compromiso · la firma","Con el contrato u orden aprobada, la entidad se obliga frente a un tercero. La distancia entre certificación y compromiso muestra cuánto se reservó sin llegar a contratar."],
+  dev:["Devengado · la ejecución real","El bien llegó o el servicio se prestó, y hubo conformidad. Esta es la cifra que mide ejecución. Cuando escuches un porcentaje de avance, viene de aquí."],
+  gir:["Girado · el pago","El dinero salió efectivamente hacia el acreedor. Que sea menor al devengado es normal a mitad de año; que la brecha sea grande y persistente merece una pregunta."]
+};
+
+const SIM = {
+  nom:"Todo el Perú", colHijo:"Nivel de gobierno", hijos:[
+    {nom:"E: GOBIERNO NACIONAL", colHijo:"Sector", hijos:[
+      {nom:"35: COMERCIO EXTERIOR Y TURISMO", colHijo:"Pliego", hijos:[
+        {nom:"035: M. DE COMERCIO EXTERIOR Y TURISMO", colHijo:"Unidad Ejecutora", hijos:[
+          {nom:"001: MINCETUR - SEDE CENTRAL", pia:412000000, pim:468500000, cert:388000000, dev:301400000, gir:292100000},
+          {nom:"002: PROYECTOS ESPECIALES DE TURISMO", pia:96000000, pim:131700000, cert:98200000, dev:64300000, gir:61800000}
+        ]},
+        {nom:"244: COM. DE PROMOCIÓN PARA LA EXPORTACIÓN Y EL TURISMO", pia:118000000, pim:139400000, cert:112600000, dev:88900000, gir:86200000}
+      ]},
+      {nom:"10: EDUCACIÓN", colHijo:"Pliego", hijos:[
+        {nom:"010: MINISTERIO DE EDUCACIÓN", pia:9800000000, pim:11450000000, cert:9620000000, dev:7810000000, gir:7590000000},
+        {nom:"342: UNIVERSIDAD NACIONAL ILUSTRATIVA", pia:186000000, pim:224300000, cert:181000000, dev:132700000, gir:128400000}
+      ]},
+      {nom:"11: SALUD", colHijo:"Pliego", hijos:[
+        {nom:"011: MINISTERIO DE SALUD", pia:8600000000, pim:10980000000, cert:9210000000, dev:7420000000, gir:7180000000},
+        {nom:"131: INSTITUTO NACIONAL ILUSTRATIVO", pia:298000000, pim:341800000, cert:286000000, dev:214600000, gir:207300000}
+      ]}
+    ]},
+    {nom:"R: GOBIERNOS REGIONALES", colHijo:"Pliego", hijos:[
+      {nom:"440: GOBIERNO REGIONAL DE AMAZONAS", pia:986000000, pim:1342000000, cert:1041000000, dev:712400000, gir:688900000},
+      {nom:"446: GOBIERNO REGIONAL DEL CUSCO", pia:2140000000, pim:3018000000, cert:2286000000, dev:1584000000, gir:1531000000},
+      {nom:"452: GOBIERNO REGIONAL DE LIMA", pia:1280000000, pim:1596000000, cert:1268000000, dev:942000000, gir:911000000}
+    ]},
+    {nom:"M: GOBIERNOS LOCALES", colHijo:"Departamento", hijos:[
+      {nom:"01: AMAZONAS", colHijo:"Provincia", hijos:[
+        {nom:"0101: CHACHAPOYAS", colHijo:"Municipalidad", hijos:[
+          {nom:"MUNICIPALIDAD PROVINCIAL DE CHACHAPOYAS", colHijo:"Genérica de gasto", hijos:[
+            {nom:"2.1 PERSONAL Y OBLIGACIONES SOCIALES", pia:9000000, pim:9800000, cert:8900000, dev:6900000, gir:6700000},
+            {nom:"2.3 BIENES Y SERVICIOS", pia:11000000, pim:13200000, cert:11500000, dev:8100000, gir:7800000},
+            {nom:"2.6 ADQUISICIÓN DE ACTIVOS NO FINANCIEROS", pia:18000000, pim:25500000, cert:18900000, dev:7213000, gir:6900000}
+          ]},
+          {nom:"MUNICIPALIDAD DISTRITAL DE LEVANTO", pia:3100000, pim:5240000, cert:3980000, dev:2410000, gir:2280000},
+          {nom:"MUNICIPALIDAD DISTRITAL DE SAN ISIDRO DE MAINO", pia:2400000, pim:3860000, cert:2910000, dev:1520000, gir:1470000}
+        ]},
+        {nom:"0102: BAGUA", colHijo:"Municipalidad", hijos:[
+          {nom:"MUNICIPALIDAD PROVINCIAL DE BAGUA", pia:26000000, pim:38900000, cert:29800000, dev:19600000, gir:18900000},
+          {nom:"MUNICIPALIDAD DISTRITAL DE COPALLIN", pia:4200000, pim:7100000, cert:5200000, dev:2980000, gir:2840000}
+        ]},
+        {nom:"0107: UTCUBAMBA", colHijo:"Municipalidad", hijos:[
+          {nom:"MUNICIPALIDAD PROVINCIAL DE UTCUBAMBA", pia:31000000, pim:44600000, cert:35100000, dev:24800000, gir:23900000},
+          {nom:"MUNICIPALIDAD DISTRITAL DE CAJARURO", pia:12800000, pim:21400000, cert:16200000, dev:9700000, gir:9280000}
+        ]}
+      ]},
+      {nom:"08: CUSCO", colHijo:"Provincia", hijos:[
+        {nom:"0801: CUSCO", colHijo:"Municipalidad", hijos:[
+          {nom:"MUNICIPALIDAD PROVINCIAL DEL CUSCO", pia:186000000, pim:268400000, cert:208900000, dev:141200000, gir:136800000},
+          {nom:"MUNICIPALIDAD DISTRITAL DE SAN SEBASTIÁN", pia:78000000, pim:112600000, cert:86400000, dev:58100000, gir:56200000}
+        ]},
+        {nom:"0810: LA CONVENCIÓN", colHijo:"Municipalidad", hijos:[
+          {nom:"MUNICIPALIDAD PROVINCIAL DE LA CONVENCIÓN", pia:264000000, pim:398700000, cert:291000000, dev:172400000, gir:166100000}
+        ]}
+      ]},
+      {nom:"15: LIMA", colHijo:"Provincia", hijos:[
+        {nom:"1501: LIMA", colHijo:"Municipalidad", hijos:[
+          {nom:"MUNICIPALIDAD METROPOLITANA DE LIMA", pia:1980000000, pim:2486000000, cert:2012000000, dev:1502000000, gir:1454000000},
+          {nom:"MUNICIPALIDAD DISTRITAL ILUSTRATIVA DE LIMA", pia:96000000, pim:128400000, cert:101600000, dev:74300000, gir:71900000}
+        ]}
+      ]}
+    ]}
+  ]
+};
+
+const FACTOR = {"2026":{m:1, e:1}, "2025":{m:0.93, e:1.06}, "2024":{m:0.87, e:1.09}};
+
+const QUIZZES = {
+  "quiz-basico":[
+    {p:"Una municipalidad muestra un avance de 92 %. ¿Qué cifra se usó para calcularlo?",
+     o:[["El PIA dividido entre el devengado","No. El avance nunca se calcula así; además el PIA es el presupuesto de enero, no el vigente."],
+        ["El devengado dividido entre el PIM","Correcto. Devengado sobre PIM: ejecución real sobre presupuesto vigente.",true],
+        ["El girado dividido entre el PIA","No. Usar el PIA como denominador infla el resultado cuando el presupuesto creció."],
+        ["La certificación dividida entre el compromiso","No. Esa relación describe otra cosa: cuánto de lo reservado llegó a contratarse."]]},
+    {p:"¿Qué significa que el PIM sea mayor que el PIA?",
+     o:[["Que la entidad gastó de más","No. El PIM es presupuesto disponible, no gasto ejecutado."],
+        ["Que hubo un error de registro","No. Es una situación normal y frecuente."],
+        ["Que durante el año el presupuesto se modificó al alza","Correcto. Entraron recursos adicionales o se reasignaron partidas hacia esa entidad.",true],
+        ["Que la entidad devolvió recursos al Tesoro","No. Eso se reflejaría como una reducción del PIM."]]},
+    {p:"¿Quién produce la información que ves en la Consulta Amigable?",
+     o:[["El MEF, que estima el gasto de cada entidad","No. El MEF publica, no estima."],
+        ["Cada entidad, al registrar sus operaciones en el SIAF","Correcto. El portal expone el propio registro oficial de la entidad.",true],
+        ["La Contraloría, tras auditar a cada entidad","No. La Contraloría usa esta información, no la genera."],
+        ["Empresas consultoras contratadas por el Estado","No. El origen es el registro administrativo de la propia entidad."]]},
+    {p:"Quieres ver el presupuesto de tu municipalidad distrital. ¿Por dónde entras?",
+     o:[["Gobierno Nacional → Sector → Pliego","No. Las municipalidades no están en el Gobierno Nacional."],
+        ["Gobiernos Locales → Departamento → Provincia → Municipalidad","Correcto. Los gobiernos locales se organizan geográficamente.",true],
+        ["Gobiernos Regionales → Unidad Ejecutora","No. Ahí encontrarás al gobierno regional, no a tu distrito."],
+        ["Buscando el nombre en un buscador de texto","No es la vía natural: el portal funciona por filtros encadenados, no por búsqueda libre."]]},
+    {p:"¿Qué necesitas para consultar esta información?",
+     o:[["Un usuario y contraseña que otorga el MEF","No. El acceso es libre."],
+        ["Presentar una solicitud de acceso a la información","No. Esa vía sirve para pedir documentos, no para esta consulta."],
+        ["Solo un navegador y conexión a internet","Correcto. Es información pública de acceso libre y gratuito.",true],
+        ["Ser servidor público o investigador acreditado","No. Cualquier ciudadano puede consultarla sin justificar el motivo."]]},
+    {p:"El devengado y el girado de una entidad difieren en 3 millones a mitad de año. ¿Qué es lo más razonable pensar primero?",
+     o:[["Que hay dinero desaparecido","No. Esa conclusión no se sostiene con este solo dato."],
+        ["Que existen obligaciones reconocidas cuyo pago aún no se emitió","Correcto. Es una situación normal en el flujo de tesorería; solo una brecha grande y persistente amerita indagar.",true],
+        ["Que la entidad ejecutó de más su presupuesto","No. El devengado no puede exceder el PIM."],
+        ["Que el PIM está mal registrado","No. La brecha entre devengado y girado no dice nada sobre el PIM."]]}
+  ],
+  "quiz-intermedio":[
+    {p:"Dos distritos vecinos, de población parecida, tienen presupuestos muy distintos. ¿Dónde buscas la explicación?",
+     o:[["En la consulta de gasto por genérica","Ayuda a describir en qué se gasta, pero no explica por qué uno tiene más."],
+        ["En la consulta de ingresos y en las transferencias recibidas","Correcto. El origen de los recursos —canon, recaudación propia, transferencias— explica la diferencia de escala.",true],
+        ["En la clasificación funcional","No. Describe el campo de acción, no el origen del dinero."],
+        ["En el avance porcentual de cada uno","No. El porcentaje no dice nada sobre el tamaño del presupuesto."]]},
+    {p:"Una entidad va al 30 % de avance en agosto. ¿Cuál es la lectura más rigurosa?",
+     o:[["Está incumpliendo la ley y debe ser sancionada","No. Un avance bajo no constituye por sí mismo una infracción."],
+        ["Va bien, porque cerrará el año en 100 %","No. Asumir el cierre es justamente lo que impide analizar."],
+        ["Va rezagada y deberá comprimir gran parte del gasto en el tramo final, lo que plantea preguntas sobre la calidad de ese gasto","Correcto. El diagnóstico se acompaña de la pregunta correcta, no de una condena.",true],
+        ["El dato es irrelevante hasta el cierre del ejercicio","No. El seguimiento oportuno es precisamente lo que permite corregir a tiempo."]]},
+    {p:"¿En qué genérica se refleja principalmente la inversión en infraestructura?",
+     o:[["Personal y obligaciones sociales","No. Corresponde a planillas."],
+        ["Bienes y servicios","No. Es gasto corriente de operación."],
+        ["Adquisición de activos no financieros","Correcto. Ahí vive el grueso del gasto de capital.",true],
+        ["Donaciones y transferencias","No. Corresponde a recursos entregados a terceros."]]},
+    {p:"Vas a comparar el avance de una municipalidad distrital pequeña con el de una provincial grande. ¿Qué corriges primero?",
+     o:[["Nada: el porcentaje ya es comparable","No. El porcentaje esconde diferencias de escala y de estructura de gasto."],
+        ["Eliges pares de escala y estructura de gasto similares, y usas medidas per cápita cuando el tamaño difiere","Correcto. Comparar mal es peor que no comparar.",true],
+        ["Conviertes ambos montos a dólares","No. La moneda no es el problema."],
+        ["Comparas contra el promedio nacional únicamente","Insuficiente: el promedio nacional mezcla realidades muy distintas."]]},
+    {p:"Quieres saber cuánto gastó el país en un programa presupuestal específico, sin importar qué entidad lo ejecutó. ¿Qué dimensión usas?",
+     o:[["Función","Se acerca, pero agrupa por campo de acción, no por programa."],
+        ["Categoría presupuestal","Correcto. Ahí se identifican los programas presupuestales, que articulan a varias entidades alrededor de un resultado.",true],
+        ["Fuente de financiamiento","No. Describe el origen de los recursos."],
+        ["Unidad ejecutora","No. Es la mirada institucional, justo la que quieres evitar."]]},
+    {p:"Antes de exportar una consulta a Excel, ¿qué es imprescindible?",
+     o:[["Fijar año, filtros y periodicidad, y anotar la fecha y hora de la consulta","Correcto. La base se actualiza a diario: sin fecha de extracción el dato no es replicable.",true],
+        ["Solicitar autorización al MEF","No. La descarga es libre."],
+        ["Convertir los montos a dólares","No es necesario ni recomendable para análisis presupuestal nacional."],
+        ["Eliminar las columnas de certificación y compromiso","No. Pueden ser justamente las que expliquen el rezago."]]}
+  ],
+  "quiz-avanzado":[
+    {p:"Detectas que una entidad concentró el 48 % de su devengado anual en diciembre. ¿Qué corresponde hacer?",
+     o:[["Publicar que hubo gasto irregular","No. Es una señal, no una prueba. Difundirla como acusación es un error técnico."],
+        ["Descartarlo, porque en el sector público siempre pasa","No. Que sea frecuente no lo hace irrelevante."],
+        ["Formular una hipótesis y verificarla con el detalle de qué se devengó, en qué proyectos y con qué respaldo documental","Correcto. La bandera roja abre la indagación; no la cierra.",true],
+        ["Compararlo únicamente con el promedio nacional","Es un insumo útil, pero insuficiente por sí solo."]]},
+    {p:"Construyes una serie 2016-2026 de gasto en soles corrientes. ¿Qué corrección es indispensable?",
+     o:[["Convertir a dólares al tipo de cambio actual","No. Introduce la volatilidad cambiaria como ruido adicional."],
+        ["Deflactar con un índice de precios oficial para expresar en soles constantes","Correcto. Sin eso, la inflación se confunde con crecimiento real del gasto.",true],
+        ["Usar solo el PIA para toda la serie","No. Pierdes las modificaciones, que son parte esencial del fenómeno."],
+        ["Ninguna: los montos ya son comparables","No. Comparar soles de años distintos sin deflactar exagera el crecimiento."]]},
+    {p:"Necesitas saber qué empresa ejecuta una obra que aparece con alto devengado. ¿A dónde vas?",
+     o:[["A la Consulta Amigable, filtrando por específica de gasto","No. El portal no identifica proveedores."],
+        ["Al SEACE, y complementas con el Banco de Inversiones e INFOBRAS","Correcto. Cada fuente responde una parte distinta de la pregunta.",true],
+        ["A la consulta de transferencias","No. Registra flujos entre niveles de gobierno."],
+        ["A los datos abiertos de población del INEI","No. Aporta denominadores, no información contractual."]]},
+    {p:"El PIM de una unidad ejecutora creció 60 % durante el año, pero su devengado se mantuvo casi igual. ¿Qué hipótesis es la más pertinente?",
+     o:[["La entidad recibió más recursos de los que su capacidad de gestión permite ejecutar","Correcto. Es la hipótesis inicial más razonable, y debe verificarse con el detalle de las modificaciones y su destino.",true],
+        ["El presupuesto fue mal registrado en el SIAF","Posible, pero es la explicación menos probable y la más difícil de sostener."],
+        ["Hubo corrupción","No. Ningún dato de esta naturaleza permite esa conclusión."],
+        ["Los recursos se devolvieron al Tesoro","Eso se reflejaría como reducción del PIM, no como estancamiento del devengado."]]},
+    {p:"En un análisis de eficiencia con DEA, ¿qué se hace habitualmente en la segunda etapa?",
+     o:[["Se recalculan los insumos con precios sombra","No corresponde a la práctica estándar de la segunda etapa."],
+        ["Se regresan los puntajes de eficiencia sobre variables explicativas, con modelos tipo Tobit o fraccionarios","Correcto. Permite explorar qué factores institucionales se asocian con el desempeño.",true],
+        ["Se descartan las unidades ineficientes de la muestra","No. Eso sesga el análisis."],
+        ["Se convierte el puntaje en un ranking sin más análisis","Un ranking sin explicación aporta poco y se presta a mal uso."]]},
+    {p:"¿Cuál es el uso responsable de una bandera roja detectada en el portal?",
+     o:[["Difundirla de inmediato para generar presión","No. Sin verificación puede cometerse una injusticia y se debilita el argumento."],
+        ["Guardarla sin actuar","Tampoco: la señal existe para orientar una indagación."],
+        ["Tratarla como hipótesis, contrastarla con otras fuentes y, según el caso, pedir información a la entidad o denunciar con sustento","Correcto. Rigor y prudencia son parte del método, no un freno a la fiscalización.",true],
+        ["Solicitar directamente una auditoría judicial","No corresponde a las vías institucionales disponibles para el ciudadano."]]}
+  ]
+};
+
+const BANDERAS = [
+  {t:"Concentración anómala del devengado en diciembre", r:"alto",
+   s:"Una proporción muy alta del gasto anual se ejecuta en las últimas semanas del ejercicio.",
+   l:"Valorizaciones de obra que llegan al cierre, procesos de selección que culminaron tarde, transferencias recibidas en el último trimestre.",
+   v:"Revisar qué se devengó en diciembre por específica de gasto y por proyecto, y contrastar con las fechas de los contratos y conformidades."},
+  {t:"PIM que crece sostenidamente sin ejecución correspondiente", r:"alto",
+   s:"La entidad recibe más recursos año a año mientras su devengado se mantiene plano.",
+   l:"Recursos transferidos tardíamente, proyectos con trabas técnicas o judiciales, cambios de gestión.",
+   v:"Identificar el origen de las modificaciones, su destino por proyecto y si los recursos terminaron en saldo no ejecutado."},
+  {t:"Certificaciones altas con devengado marginal", r:"medio",
+   s:"Se reserva crédito presupuestario en volumen, pero muy poco llega a convertirse en bienes o servicios recibidos.",
+   l:"Procesos de selección desiertos o impugnados, planificación de gasto que no se concretó.",
+   v:"Comparar certificación, compromiso y devengado por proyecto y revisar el estado de los procedimientos en el SEACE."},
+  {t:"Proyectos de arrastre con avance estancado", r:"alto",
+   s:"La misma inversión aparece varios ejercicios seguidos con ejecución mínima.",
+   l:"Expedientes técnicos observados, saneamiento físico-legal pendiente, arbitrajes o paralizaciones.",
+   v:"Consultar la ficha en el Banco de Inversiones, revisar el avance físico en INFOBRAS y verificar en campo."},
+  {t:"Traslado reiterado de inversión hacia gasto corriente", r:"medio",
+   s:"Los recursos originalmente asignados a proyectos migran hacia bienes, servicios o planillas.",
+   l:"Necesidades operativas urgentes, proyectos inviables que liberan recursos.",
+   v:"Rastrear las modificaciones presupuestarias y contrastar con lo comprometido públicamente ante la población."},
+  {t:"Brecha persistente entre devengado y girado", r:"medio",
+   s:"Se reconocen obligaciones que no se pagan durante periodos prolongados.",
+   l:"Problemas de flujo de caja, observaciones en la documentación de pago.",
+   v:"Revisar la antigüedad de las obligaciones pendientes y su composición por acreedor y por genérica."},
+  {t:"Ejecución que salta al 100 % en los últimos días del año", r:"alto",
+   s:"Un avance rezagado se completa de golpe en el cierre del ejercicio.",
+   l:"Regularización de conformidades acumuladas, entregas efectivamente concentradas al final.",
+   v:"Verificar la trazabilidad documental de las conformidades y la existencia física de lo adquirido."}
+];
+
+const CICLO = [
+  ["Programación","La entidad estima cuánto necesitará el próximo año en función de sus objetivos.","Qué consultar: la ejecución de los últimos tres años. Una entidad que nunca ejecutó más del 60 % y pide un presupuesto mayor debe explicar cómo cambiará eso."],
+  ["Formulación","Se estructura el presupuesto en categorías, productos, actividades y proyectos, con sus metas.","Qué consultar: la composición por categoría presupuestal y genérica del año en curso, para anticipar la estructura que se repetirá."],
+  ["Aprobación","El presupuesto del sector público se aprueba y cada entidad establece su PIA.","Qué consultar: el PIA del nuevo ejercicio apenas se publica, y su comparación con el PIM de cierre del año anterior."],
+  ["Ejecución","Durante el año se certifica, compromete, devenga y gira. Es también cuando el presupuesto se modifica.","Qué consultar: el avance mensual, la evolución del PIM frente al PIA y la ejecución por proyecto. Es la etapa donde la vigilancia todavía puede cambiar algo."],
+  ["Evaluación","Se analizan los resultados obtenidos y el grado de cumplimiento de las metas.","Qué consultar: el cierre del ejercicio, el saldo no ejecutado y la comparación con entidades pares. Es el material de las audiencias de rendición de cuentas."]
+];
+
+const CHECKLIST = [
+  "Elegir la entidad: mi municipalidad, mi gobierno regional o el ministerio que me interesa.",
+  "Anotar su PIA y su PIM del año en curso, y calcular cuánto varió.",
+  "Anotar el devengado y calcular el avance sobre el PIM.",
+  "Comparar ese avance con el mes del año en que estamos.",
+  "Ver la composición por genérica: cuánto va a planillas, a bienes y servicios y a inversión.",
+  "Identificar los tres proyectos de inversión con mayor PIM y revisar su avance individual.",
+  "Buscar esos proyectos en el Banco de Inversiones para conocer su costo y estado.",
+  "Revisar el avance físico de las obras en INFOBRAS y, si es posible, verificar en campo.",
+  "Comparar la entidad con dos pares de escala y estructura similares.",
+  "Escribir tres preguntas concretas, con cifras y fecha de consulta, para llevar a la audiencia de rendición de cuentas o a una solicitud de acceso a la información."
+];
+
+const PLANTILLA = `SOLICITUD DE ACCESO A LA INFORMACIÓN PÚBLICA
+
+Señor(a)
+Responsable de acceso a la información pública
+[NOMBRE DE LA ENTIDAD]
+Presente.-
+
+Yo, [NOMBRES Y APELLIDOS], identificado(a) con DNI N.° [NÚMERO], con domicilio en [DIRECCIÓN] y correo electrónico [CORREO], en ejercicio de mi derecho de acceso a la información pública, solicito lo siguiente:
+
+1. Detalle de la ejecución presupuestal correspondiente a [ESPECIFICAR: proyecto, actividad, genérica o meta], del ejercicio [AÑO], indicando PIM, certificación, compromiso, devengado y girado.
+2. Relación de las modificaciones presupuestarias que afectaron dicho concepto durante el ejercicio, con indicación de su origen y destino.
+3. [AGREGAR OTROS PEDIDOS ESPECÍFICOS, por ejemplo: estado situacional de la obra, cronograma vigente o informes de avance.]
+
+Fundamento el pedido en la información publicada en el Portal de Transparencia Económica del Ministerio de Economía y Finanzas, consultada el [FECHA Y HORA DE CONSULTA], donde se aprecia [DESCRIBIR BREVEMENTE LA CIFRA OBSERVADA].
+
+Solicito que la respuesta se remita al correo electrónico indicado, en formato digital.
+
+[CIUDAD], [FECHA]
+
+_______________________
+[FIRMA]
+[NOMBRES Y APELLIDOS] - DNI N.° [NÚMERO]`;
+
+/* ============================================================
+   2. UTILIDADES
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const fmt = n => Math.round(n).toLocaleString("es-PE");
+const pct = (d,p) => p>0 ? (d/p*100) : 0;
+const chip = v => `<span class="chip-av ${v>=70?"av-alto":v>=40?"av-medio":"av-bajo"}">${v.toFixed(1)}</span>`;
+
+/* ============================================================
+   3. NIVELES Y PROGRESO
+   ============================================================ */
+const LOGROS = {
+  basico:["cadena","mision","quiz-basico"],
+  intermedio:["calc","mensual","quiz-intermedio"],
+  avanzado:["banderas","checklist","quiz-avanzado"]
+};
+const hechos = new Set();
+let nivelActual = "basico";
+
+function marcar(id){ if(!hechos.has(id)){ hechos.add(id); pintarProgreso(); } }
+function pintarProgreso(){
+  const lista = LOGROS[nivelActual];
+  const n = lista.filter(x=>hechos.has(x)).length;
+  const nombres = {basico:"Nivel básico", intermedio:"Nivel intermedio", avanzado:"Nivel avanzado"};
+  $("#progresoTxt").textContent = `${nombres[nivelActual]} · ${n} de ${lista.length}`;
+  $("#progresoFill").style.width = (n/lista.length*100) + "%";
+}
+function cambiarNivel(niv){
+  nivelActual = niv;
+  $$(".niveles button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.nivel===niv)));
+  $$(".nivel").forEach(d=> d.hidden = (d.dataset.nivel!==niv));
+  pintarProgreso();
+  initCharts(niv);
+  window.scrollTo({top: document.getElementById("nivel-"+niv).offsetTop - 70, behavior:"smooth"});
+}
+$$(".niveles button").forEach(b=> b.addEventListener("click", ()=>cambiarNivel(b.dataset.nivel)));
+
+/* ============================================================
+   4. CADENA DEL SOL
+   ============================================================ */
+const tocados = new Set();
+$$(".eslabon").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const tipo = btn.dataset.tipo;
+    $$(".eslabon").forEach(b=>b.setAttribute("aria-pressed", String(b===btn)));
+    const [t, d] = CADENA[tipo];
+    $("#cadenaDetalle").innerHTML = `<h4>${t}</h4><p>${d}</p>`;
+    tocados.add(tipo);
+    if(tocados.size>=6) marcar("cadena");
+  });
+});
+window.addEventListener("load", ()=>{
+  setTimeout(()=>{ $$(".eslabon").forEach((b,i)=>{
+    setTimeout(()=>{ b.querySelector(".eslabon-fill").style.width = b.dataset.w + "%"; }, i*90);
+  }); }, 250);
+});
+
+/* ============================================================
+   5. GLOSARIO
+   ============================================================ */
+const pop = $("#popover");
+function abrirPop(k){
+  const e = GLOSARIO[k]; if(!e) return;
+  $("#popTitulo").textContent = e[0];
+  $("#popTexto").textContent = e[1];
+  pop.hidden = false;
+  requestAnimationFrame(()=> pop.classList.add("abierto"));
+}
+function cerrarPop(){ pop.classList.remove("abierto"); setTimeout(()=>{pop.hidden=true;},250); }
+$("#popCerrar").addEventListener("click", cerrarPop);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") cerrarPop(); });
+document.addEventListener("click", e=>{
+  const t = e.target.closest(".t");
+  if(t){ abrirPop(t.dataset.g); }
+  else if(!e.target.closest("#popover") && pop.classList.contains("abierto")){ cerrarPop(); }
+});
+
+function pintarGlosario(filtro){
+  const q = (filtro||"").toLowerCase().trim();
+  const html = Object.keys(GLOSARIO)
+    .map(k=>GLOSARIO[k])
+    .filter(e => !q || e[0].toLowerCase().includes(q) || e[1].toLowerCase().includes(q))
+    .sort((a,b)=>a[0].localeCompare(b[0],"es"))
+    .map(e=>`<div class="glos-item"><h5>${e[0]}</h5><p>${e[1]}</p></div>`).join("");
+  $("#glosLista").innerHTML = html || `<p class="mini">No hay términos que coincidan con esa búsqueda.</p>`;
+}
+$("#glosBuscar").addEventListener("input", e=>pintarGlosario(e.target.value));
+pintarGlosario("");
+
+/* ============================================================
+   6. SIMULADOR
+   ============================================================ */
+function agregar(node){
+  if(!node.hijos){ return {pia:node.pia, pim:node.pim, cert:node.cert, dev:node.dev, gir:node.gir}; }
+  const t = {pia:0,pim:0,cert:0,dev:0,gir:0};
+  node.hijos.forEach(h=>{ const s = agregar(h); for(const k in t) t[k]+=s[k]; });
+  node.pia=t.pia; node.pim=t.pim; node.cert=t.cert; node.dev=t.dev; node.gir=t.gir;
+  return t;
+}
+agregar(SIM);
+
+let ruta = [SIM];
+function escalar(node){
+  const f = FACTOR[$("#simAnio").value] || FACTOR["2026"];
+  return {
+    pia:node.pia*f.m, pim:node.pim*f.m, cert:node.cert*f.m,
+    dev:node.dev*f.m*f.e, gir:node.gir*f.m*f.e
+  };
+}
+function pintarSim(){
+  const actual = ruta[ruta.length-1];
+  const hijos = actual.hijos || [];
+  $("#simCol1").textContent = actual.colHijo || "Detalle";
+  $("#simNivelEtq").textContent = actual.colHijo || "Detalle";
+  const tb = $("#simTabla").querySelector("tbody");
+  tb.innerHTML = hijos.map((h,i)=>{
+    const v = escalar(h);
+    const a = pct(v.dev, v.pim);
+    const clic = h.hijos ? `style="cursor:pointer" data-i="${i}" title="Clic para bajar de nivel"` : `data-i="${i}"`;
+    const nombre = h.hijos ? `<strong style="color:var(--sello)">${h.nom} ›</strong>` : h.nom;
+    return `<tr ${clic}><td>${nombre}</td><td>${fmt(v.pia)}</td><td>${fmt(v.pim)}</td><td>${fmt(v.cert)}</td><td>${fmt(v.dev)}</td><td>${fmt(v.gir)}</td><td>${chip(a)}</td></tr>`;
+  }).join("");
+  tb.querySelectorAll("tr").forEach(tr=>{
+    tr.addEventListener("click", ()=>{
+      const h = hijos[Number(tr.dataset.i)];
+      if(h && h.hijos){ ruta.push(h); pintarSim(); }
+    });
+  });
+  $("#simRuta").innerHTML = ruta.map((n,i)=>
+    `<button class="btn btn-s" data-r="${i}" style="color:var(--tinta); border-color:var(--linea); padding:5px 10px; font-size:11.5px">${n===SIM?"Inicio":n.nom.split(":").pop().trim()}</button>`
+  ).join(`<span class="dato" style="color:var(--texto-suave)">/</span>`);
+  $("#simRuta").querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{ ruta = ruta.slice(0, Number(b.dataset.r)+1); pintarSim(); });
+  });
+  $("#simAtras").disabled = ruta.length<=1;
+  $("#simPista").textContent = hijos.some(h=>h.hijos)
+    ? "Haz clic en una fila resaltada para bajar de nivel."
+    : "Llegaste al último nivel de detalle disponible en esta simulación.";
+}
+$("#simAtras").addEventListener("click", ()=>{ if(ruta.length>1){ ruta.pop(); pintarSim(); } });
+$("#simAnio").addEventListener("change", pintarSim);
+pintarSim();
+
+/* Misión */
+$("#misionBtn").addEventListener("click", ()=>{
+  const val = parseFloat(($("#misionInput").value||"").replace(",", "."));
+  const msg = $("#misionMsg");
+  if($("#simAnio").value !== "2026"){
+    msg.style.color = "var(--ambar)";
+    msg.textContent = "Vuelve al ejercicio 2026 para esta misión.";
+    return;
+  }
+  if(isNaN(val)){ msg.style.color="var(--ambar)"; msg.textContent="Escribe el porcentaje que ves en la columna Avance."; return; }
+  if(Math.abs(val-45.8) <= 0.6){
+    msg.style.color = "var(--verde)";
+    msg.textContent = "Correcto: 45.8 %. Ya sabes navegar el árbol completo.";
+    marcar("mision");
+  } else {
+    msg.style.color = "var(--sello)";
+    msg.textContent = "Todavía no. Revisa: Gobiernos Locales › Amazonas › Chachapoyas › Municipalidad Provincial.";
+  }
+});
+
+/* ============================================================
+   7. CALCULADORA
+   ============================================================ */
+$("#cBtn").addEventListener("click", ()=>{
+  const num = id => parseFloat(($(id).value||"0").toString().replace(/[^\d.-]/g,"")) || 0;
+  const pia=num("#cPia"), pim=num("#cPim"), dev=num("#cDev"), gir=num("#cGir"), mes=parseInt($("#cMes").value,10);
+  const out = $("#cSalida");
+  if(pim<=0){ out.innerHTML = `<p class="aviso">El PIM debe ser mayor que cero para calcular el avance.</p>`; return; }
+  const avance = pct(dev,pim);
+  const esperado = mes/12*100;
+  const varPim = pia>0 ? (pim/pia-1)*100 : 0;
+  const brecha = dev-gir;
+  const saldo = pim-dev;
+  const rezago = avance-esperado;
+  const ritmoNec = mes<12 ? (saldo/(12-mes)) : 0;
+  const ritmoPrev = mes>0 ? dev/mes : 0;
+
+  let lectura = "";
+  if(rezago >= 5) lectura = "La ejecución va por encima del ritmo lineal de referencia. Conviene verificar que no se trate de gasto corriente adelantado mientras la inversión sigue rezagada.";
+  else if(rezago >= -8) lectura = "La ejecución está cerca del ritmo lineal de referencia. Es un desempeño razonable para el corte del año.";
+  else if(rezago >= -20) lectura = "Hay un rezago apreciable. Al ritmo actual, la entidad tendría que acelerar de forma significativa para cerrar el año, con el riesgo de concentrar gasto en pocas semanas.";
+  else lectura = "El rezago es severo. Un cierre completo exigiría un ritmo varias veces superior al observado, lo que plantea preguntas serias sobre la calidad del gasto final y sobre el riesgo de saldo no ejecutado.";
+
+  const factor = ritmoPrev>0 ? (ritmoNec/ritmoPrev) : 0;
+
+  out.innerHTML = `
+  <div class="grid3">
+    <div><span class="eyebrow">Avance (Dev/PIM)</span><p class="dato" style="font-size:30px; margin:2px 0 0; color:${avance>=70?"var(--verde)":avance>=40?"var(--ambar)":"var(--sello)"}">${avance.toFixed(1)} %</p></div>
+    <div><span class="eyebrow">Referencia lineal al mes ${mes}</span><p class="dato" style="font-size:30px; margin:2px 0 0; color:var(--tinta-3)">${esperado.toFixed(1)} %</p></div>
+    <div><span class="eyebrow">Rezago</span><p class="dato" style="font-size:30px; margin:2px 0 0; color:${rezago>=-8?"var(--verde)":"var(--sello)"}">${rezago>0?"+":""}${rezago.toFixed(1)} pp</p></div>
+  </div>
+  <div class="tabla-wrap" style="margin-top:16px">
+    <table class="fiscal" style="min-width:460px">
+      <thead><tr><th>Indicador</th><th>Resultado</th><th style="text-align:left">Qué dice</th></tr></thead>
+      <tbody>
+        <tr><td>Variación PIM / PIA</td><td>${varPim>0?"+":""}${varPim.toFixed(1)} %</td><td style="text-align:left">${varPim>15?"El presupuesto creció bastante durante el año: hay que rastrear el origen.":varPim<-5?"El presupuesto se redujo respecto de lo aprobado en enero.":"Variación moderada respecto del presupuesto de apertura."}</td></tr>
+        <tr><td>Saldo no ejecutado</td><td>S/ ${fmt(saldo)}</td><td style="text-align:left">Recursos disponibles que aún no se convirtieron en bienes o servicios recibidos.</td></tr>
+        <tr><td>Brecha devengado - girado</td><td>S/ ${fmt(brecha)}</td><td style="text-align:left">${pct(brecha,dev)>12?"Brecha amplia: conviene revisar la antigüedad de las obligaciones pendientes de pago.":"Brecha dentro de lo esperable en el flujo de tesorería."}</td></tr>
+        <tr><td>Ritmo mensual observado</td><td>S/ ${fmt(ritmoPrev)}</td><td style="text-align:left">Promedio devengado por mes transcurrido.</td></tr>
+        <tr><td>Ritmo mensual necesario</td><td>S/ ${fmt(ritmoNec)}</td><td style="text-align:left">${mes<12? `Para cerrar en 100 % habría que ejecutar ${factor>0?factor.toFixed(1):"-"} veces el ritmo observado.` : "El ejercicio ya está en su último mes."}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="nota" style="margin-bottom:0"><strong>Lectura:</strong> ${lectura}</p>`;
+  marcar("calc");
+});
+
+/* ============================================================
+   8. QUIZZES
+   ============================================================ */
+Object.keys(QUIZZES).forEach(id=>{
+  const cont = document.getElementById(id);
+  if(!cont) return;
+  const preguntas = QUIZZES[id];
+  const resueltas = new Set();
+  let aciertos = 0;
+  cont.innerHTML = preguntas.map((q,i)=>`
+    <div class="quiz-pregunta" data-q="${i}">
+      <p>${i+1}. ${q.p}</p>
+      ${q.o.map((o,j)=>`<button class="quiz-op" data-j="${j}" type="button">${o[0]}</button>`).join("")}
+      <p class="quiz-fb" hidden></p>
+    </div>`).join("") + `<p class="quiz-marcador" id="${id}-marcador">Respondidas 0 de ${preguntas.length}</p>`;
+
+  cont.querySelectorAll(".quiz-pregunta").forEach(caja=>{
+    const qi = Number(caja.dataset.q);
+    caja.querySelectorAll(".quiz-op").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        if(resueltas.has(qi)) return;
+        const j = Number(btn.dataset.j);
+        const op = preguntas[qi].o[j];
+        const correcta = op[2] === true;
+        btn.classList.add(correcta ? "ok" : "no");
+        if(!correcta){
+          caja.querySelectorAll(".quiz-op").forEach((b,k)=>{ if(preguntas[qi].o[k][2]===true) b.classList.add("ok"); });
+        } else { aciertos++; }
+        const fb = caja.querySelector(".quiz-fb");
+        fb.textContent = op[1];
+        fb.hidden = false;
+        resueltas.add(qi);
+        const marc = document.getElementById(id+"-marcador");
+        marc.textContent = `Respondidas ${resueltas.size} de ${preguntas.length} · aciertos ${aciertos}`;
+        if(resueltas.size===preguntas.length){
+          marc.textContent += aciertos===preguntas.length ? " · nivel dominado" : " · revisa la retroalimentación de las que fallaste";
+          marcar(id);
+        }
+      });
+    });
+  });
+});
+
+/* ============================================================
+   9. BANDERAS ROJAS
+   ============================================================ */
+const abiertas = new Set();
+$("#banderasLista").innerHTML = BANDERAS.map((b,i)=>`
+  <details class="bandera" data-riesgo="${b.r}" data-i="${i}">
+    <summary><span class="luz"></span>${b.t}</summary>
+    <div class="bandera-cuerpo">
+      <h5>La señal</h5><p>${b.s}</p>
+      <h5>Explicación legítima posible</h5><p>${b.l}</p>
+      <h5>Cómo verificar antes de afirmar nada</h5><p>${b.v}</p>
+    </div>
+  </details>`).join("");
+$$("#banderasLista details").forEach(d=>{
+  d.addEventListener("toggle", ()=>{
+    if(d.open){ abiertas.add(d.dataset.i); if(abiertas.size>=BANDERAS.length) marcar("banderas"); }
+  });
+});
+
+/* ============================================================
+   10. CICLO PRESUPUESTAL
+   ============================================================ */
+$("#ciclo-tabs").innerHTML = CICLO.map((c,i)=>`<button class="ciclo-tab" data-i="${i}" aria-pressed="${i===0}" type="button">${i+1}. ${c[0]}</button>`).join("");
+function pintarCiclo(i){
+  const c = CICLO[i];
+  $("#cicloDetalle").innerHTML = `<h4>${c[0]}</h4><p style="margin:0 0 10px">${c[1]}</p><p style="margin:0; color:var(--tinta-2)"><strong>${c[2]}</strong></p>`;
+  $$("#ciclo-tabs .ciclo-tab").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.i)===i)));
+}
+$$("#ciclo-tabs .ciclo-tab").forEach(b=> b.addEventListener("click", ()=>pintarCiclo(Number(b.dataset.i))));
+pintarCiclo(0);
+
+/* ============================================================
+   11. CHECKLIST Y PLANTILLA
+   ============================================================ */
+$("#checkCaja").innerHTML = CHECKLIST.map((c,i)=>`
+  <div class="check-item">
+    <input type="checkbox" id="chk${i}">
+    <label for="chk${i}"><strong class="dato" style="color:var(--sello); font-size:12px">${String(i+1).padStart(2,"0")}</strong> &nbsp;${c}</label>
+  </div>`).join("");
+$$("#checkCaja input").forEach(inp=>{
+  inp.addEventListener("change", ()=>{
+    const total = $$("#checkCaja input").filter(i=>i.checked).length;
+    if(total>=CHECKLIST.length) marcar("checklist");
+  });
+});
+$("#imprimirBtn").addEventListener("click", ()=>window.print());
+
+$("#plantilla").value = PLANTILLA;
+$("#copiarBtn").addEventListener("click", async ()=>{
+  const ta = $("#plantilla");
+  try{
+    await navigator.clipboard.writeText(ta.value);
+    $("#copiarMsg").textContent = "Texto copiado.";
+  }catch(e){
+    ta.select();
+    $("#copiarMsg").textContent = "Selecciona y copia con Ctrl+C.";
+  }
+  setTimeout(()=>{ $("#copiarMsg").textContent=""; }, 3000);
+});
+
+/* ============================================================
+   12. GRÁFICOS (Chart.js) - inicialización perezosa por nivel
+   ============================================================ */
+const hechosCharts = {basico:false, intermedio:false, avanzado:false};
+const TINTA="#0F1E2D", SELLO="#A4193D", VERDE="#0F6E56", VERDE2="#17A07E", AZUL="#4C7699", AMBAR="#B57500";
+
+function baseOpts(extra){
+  return Object.assign({
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ labels:{ font:{family:"'IBM Plex Mono', monospace", size:11}, boxWidth:12 } } },
+    scales:{
+      x:{ ticks:{ font:{family:"'IBM Plex Mono', monospace", size:10}, color:"#5B6C7C" }, grid:{display:false} },
+      y:{ ticks:{ font:{family:"'IBM Plex Mono', monospace", size:10}, color:"#5B6C7C" }, grid:{color:"#DDE4E9"} }
+    }
+  }, extra||{});
+}
+
+const MENSUAL = {
+  "Municipalidad con alta inversión":[1.5,4,7,11,15,20,26,31,38,48,62,84],
+  "Ministerio (gasto corriente)":[6,13,21,29,37,45,53,61,69,77,86,96],
+  "Gobierno regional":[3,7,12,18,24,30,37,44,52,61,73,91]
+};
+const MESES = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"];
+let chartMensualRef = null;
+
+function initCharts(niv){
+  if(typeof Chart === "undefined" || hechosCharts[niv]) return;
+  hechosCharts[niv] = true;
+  setTimeout(()=>{
+    if(niv==="basico"){
+      new Chart($("#chartCadena"), {
+        type:"bar",
+        data:{ labels:["PIA","PIM","Certificación","Compromiso","Devengado","Girado"],
+          datasets:[{ label:"Soles (ilustrativo)", data:[100,118,96,92,84,81],
+            backgroundColor:[AZUL, SELLO, AZUL, AZUL, VERDE, "#7FA3BD"], borderRadius:2 }] },
+        options: baseOpts({ plugins:{ legend:{display:false} } })
+      });
+    }
+    if(niv==="intermedio"){
+      const nombres = Object.keys(MENSUAL);
+      chartMensualRef = new Chart($("#chartMensual"), {
+        type:"line",
+        data:{ labels:MESES, datasets:[
+          { label:nombres[0], data:MENSUAL[nombres[0]], borderColor:SELLO, backgroundColor:"rgba(164,25,61,.08)", tension:.3, fill:true, pointRadius:3 },
+          { label:"Ritmo lineal de referencia", data:MESES.map((_,i)=>((i+1)/12*100)), borderColor:"#8FA3B4", borderDash:[6,5], pointRadius:0, tension:0 }
+        ]},
+        options: baseOpts({ scales:{ x:{grid:{display:false}, ticks:{font:{family:"'IBM Plex Mono', monospace", size:10}, color:"#5B6C7C"}},
+          y:{ min:0, max:100, ticks:{ callback:v=>v+" %", font:{family:"'IBM Plex Mono', monospace", size:10}, color:"#5B6C7C" }, grid:{color:"#DDE4E9"} } } })
+      });
+      $("#mensualBtns").innerHTML = nombres.map((n,i)=>`<button class="ciclo-tab" data-n="${i}" aria-pressed="${i===0}" type="button">${n}</button>`).join("");
+      $$("#mensualBtns button").forEach(b=>{
+        b.addEventListener("click", ()=>{
+          const n = nombres[Number(b.dataset.n)];
+          chartMensualRef.data.datasets[0].label = n;
+          chartMensualRef.data.datasets[0].data = MENSUAL[n];
+          chartMensualRef.update();
+          $$("#mensualBtns button").forEach(x=>x.setAttribute("aria-pressed", String(x===b)));
+          marcar("mensual");
+        });
+      });
+
+      new Chart($("#chartComparado"), {
+        type:"bar",
+        data:{ labels:["Municipalidad A","Municipalidad B","Municipalidad C","Municipalidad D","Municipalidad E","Municipalidad F"],
+          datasets:[{ label:"Avance % (Dev/PIM)", data:[71.4,63.2,58.9,44.1,38.7,22.5],
+            backgroundColor:["#0F6E56","#17A07E","#17A07E","#B57500","#B57500","#A4193D"], borderRadius:2 }] },
+        options: baseOpts({ indexAxis:"y", plugins:{legend:{display:false}},
+          scales:{ x:{ min:0, max:100, ticks:{ callback:v=>v+" %", font:{family:"'IBM Plex Mono', monospace", size:10}, color:"#5B6C7C" }, grid:{color:"#DDE4E9"} },
+                   y:{ grid:{display:false}, ticks:{font:{family:"'IBM Plex Mono', monospace", size:10}, color:"#5B6C7C"} } } })
+      });
+
+      new Chart($("#chartGenerica"), {
+        type:"doughnut",
+        data:{ labels:["Personal y obligaciones sociales","Pensiones","Bienes y servicios","Donaciones y transferencias","Otros gastos","Adquisición de activos no financieros"],
+          datasets:[{ data:[28,6,24,5,4,33], backgroundColor:[TINTA,"#4C7699","#7FA3BD",AMBAR,"#D8B36B",SELLO], borderWidth:2, borderColor:"#fff" }] },
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{ position:"right", labels:{ font:{family:"'IBM Plex Sans', sans-serif", size:11}, boxWidth:12 } },
+            tooltip:{ callbacks:{ label: c => ` ${c.label}: ${c.parsed} %` } } } }
+      });
+    }
+    if(niv==="avanzado"){
+      const anios = ["2018","2019","2020","2021","2022","2023","2024","2025","2026"];
+      new Chart($("#chartHistorico"), {
+        type:"bar",
+        data:{ labels:anios, datasets:[
+          { type:"bar", label:"PIM (millones S/)", data:[820,910,1040,1180,1260,1390,1480,1560,1640], backgroundColor:"#C3D2DE", borderRadius:2, order:2 },
+          { type:"line", label:"Devengado (millones S/)", data:[610,655,690,830,910,1010,1080,1150,690], borderColor:VERDE, backgroundColor:VERDE2, tension:.25, pointRadius:4, order:1 }
+        ]},
+        options: baseOpts({ plugins:{ legend:{ labels:{ font:{family:"'IBM Plex Mono', monospace", size:11}, boxWidth:12 } },
+          tooltip:{ callbacks:{ afterBody: c => c[0].label==="2026" ? "Ejercicio en curso: la comparación con años cerrados no es directa." : "" } } } })
+      });
+    }
+  }, 60);
+}
+initCharts("basico");
+
+})();
+</script>
+</body>
+</html>
